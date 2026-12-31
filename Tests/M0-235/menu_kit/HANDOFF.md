@@ -28,3 +28,14 @@ khóa hàng tương ứng và không gửi khóa resolution. Dùng trái/phải 
 để chuyển giá trị. Giữ chỉ duyệt xem trước, Áp dụng mới xác nhận.
 Các signal gồm preview_requested(values), apply_requested(values),
 cancelled và lock_changed(bool). Chủ cảnh nhận lại bản cũ khi hết giờ.
+
+## 5 · GraphicsPanel.tscn
+
+configure nhận fps (30, 60, 90, 120, 144, 0 không giới hạn), quality
+(low/medium/high/custom), effects (mảng {id, label, enabled?, levels?}),
+enabled (bảng id → bool). Mặc định high và 60. levels là bảng tùy chọn
+do bên ghép cung cấp, ví dụ {"low": false, "high": true}. Không tự suy
+diễn hiệu ứng theo phần cứng. Một hàng chọn hiệu ứng và một hàng bật/tắt
+để số hàng không tăng theo danh sách. Sửa tay chuyển sang custom.
+preview_requested và apply_requested phát {fps, quality, enabled}. Hủy
+khôi phục bản gần nhất đã áp dụng rồi phát cancelled.
