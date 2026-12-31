@@ -44,6 +44,7 @@ func configure(state: Dictionary) -> void:
 		show_effect()
 	for b in footer.get_children():
 		b.visible = not embedded
+	preview_button.show()
 	original = snapshot()
 	Kit.cycle(controls())
 

@@ -25,3 +25,4 @@ func run(t):
 	for ch in "ấộĐắưỡễề":
 		assert(font.has_char(ch.unicode_at(0)))
 	pane.free()
+	return true

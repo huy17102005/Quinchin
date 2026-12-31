@@ -45,6 +45,26 @@ static func skin(large := false) -> Theme:
 	return theme
 
 
+static func frame() -> PanelContainer:
+	var frame_node := PanelContainer.new()
+	frame_node.draw.connect(func():
+		var size := frame_node.size
+		for x in [6, int(size.x)-13]:
+			frame_node.draw_rect(Rect2(x,6,7,size.y-12), Color("aa593a"))
+			for y in range(12,int(size.y)-16,24):
+				frame_node.draw_rect(Rect2(x+2,y,2,12), Color("e48a4f"))
+		for y in [6, int(size.y)-13]:
+			frame_node.draw_rect(Rect2(8,y,size.x-16,7),Color("c37040"))
+			for x in range(20,int(size.x)-34,28):
+				frame_node.draw_rect(Rect2(x,y+1,16,2),Color("ffca78"))
+			for x in [6,int(size.x)-16]:
+				frame_node.draw_rect(Rect2(x,y-1,10,10), INK)
+				frame_node.draw_rect(Rect2(x+2,y+1,6,6), Color("ffcc64"))
+				frame_node.draw_rect(Rect2(x+3,y+2,2,2), PAPER)
+	)
+	return frame_node
+
+
 static func button(text: String) -> Button:
 	var b := Button.new()
 	b.text = text
@@ -57,7 +77,10 @@ static func button(text: String) -> Button:
 			for row in range(-5, 6):
 				b.draw_rect(Rect2(9, y+row, 11-2*absi(row), 1), color)
 		else:
-			b.draw_rect(Rect2(10, y-3, 6, 6), color)
+			b.draw_rect(Rect2(9, y-4, 9, 9), color)
+			b.draw_rect(Rect2(10, y-3, 7, 7), Color("ea8b64") if not b.disabled else Color("ae9e96"))
+			for dx in [11,14]:
+				b.draw_rect(Rect2(dx,y-1,2,2), color)
 		for x in range(12, int(b.size.x)-14, 10):
 			b.draw_rect(Rect2(x, b.size.y-9, 5, 1), Color("a66449"))
 	)

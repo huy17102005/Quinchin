@@ -20,7 +20,7 @@ func _ready() -> void:
 	var center := CenterContainer.new()
 	add_child(center)
 	center.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	var frame := PanelContainer.new()
+	var frame := Kit.frame()
 	center.add_child(frame)
 	var col := VBoxContainer.new()
 	frame.add_child(col)

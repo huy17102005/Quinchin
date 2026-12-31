@@ -29,3 +29,4 @@ func run(t):
 	g.cancel()
 	assert(calls.size()==4 and not g.effects.light and calls.back()=="cancel")
 	g.free()
+	return true

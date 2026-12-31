@@ -12,7 +12,10 @@ func run() -> void:
 		var file := "res://part%d.gd" % i
 		if FileAccess.file_exists(file) and (args.is_empty() or str(i) in args):
 			var test = load(file).new()
-			await test.run(self)
+			var ok = await test.run(self)
+			if ok != true:
+				quit(1)
+				return
 			print("PASS part ", i)
 	print("PASS suite")
 	quit()

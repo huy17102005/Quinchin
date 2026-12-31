@@ -21,3 +21,4 @@ func run(t):
 	d.cancel()
 	assert(d.values.mode == 0 and state.resolutions.size() == 4)
 	d.free()
+	return true

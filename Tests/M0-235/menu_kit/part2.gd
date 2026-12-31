@@ -23,3 +23,4 @@ func run(t):
 			assert(calls.size() == valid.size())
 	assert(calls == [&"continue",&"new_game",&"load_game",&"coop",&"settings",&"quit"])
 	m.free()
+	return true

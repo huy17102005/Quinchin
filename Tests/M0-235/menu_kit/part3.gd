@@ -25,3 +25,4 @@ func run(t):
 	assert(results == [false,true] and quit_button.has_focus())
 	d.free()
 	menu.free()
+	return true

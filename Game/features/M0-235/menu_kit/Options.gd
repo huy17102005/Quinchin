@@ -4,6 +4,7 @@ signal preview_requested(values: Dictionary)
 signal apply_requested(values: Dictionary)
 signal cancelled
 signal changed
+signal back_requested
 const Kit = preload("Kit.gd")
 var source := {}
 var values := {}
@@ -77,7 +78,10 @@ func row_input(event: InputEvent, key: String) -> void:
 func keys(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		accept_event()
-		cancel()
+		if embedded:
+			back_requested.emit()
+		else:
+			cancel()
 
 func cancel() -> void:
 	cancelled.emit()
