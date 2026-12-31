@@ -376,3 +376,44 @@ func test18():
 	a.advance(3600)
 	assert(a.data.fund==37 and a.data.profiles.poppy.bag.ore==1 and a.data.processed==2)
 	return true
+
+func test19():
+	var a = State.new()
+	var b = State.new()
+	var started = Time.get_ticks_msec()
+	for i in 10000:
+		var c = a.command("poppy","move",{"dx":1 if i%2==0 else -1})
+		assert(a.apply("poppy",c)=="ok")
+		assert(b.apply("poppy",c)=="ok")
+		assert(a.apply("poppy",c)!="ok")
+	assert(a.data==b.data and a.data.revision==10000)
+	print("seed=129 commands=10000 diff=0 ms=",Time.get_ticks_msec()-started)
+	var count = get_node_count()
+	var h = Session.new()
+	var g = Session.new()
+	root.add_child(h)
+	root.add_child(g)
+	var q = []
+	var pair = [h,g,q]
+	for i in 100:
+		assert(h.start_solo("poppy",{})==OK)
+		h.set_phase("hosting")
+		g.me="fern"
+		g.set_phase("joining")
+		h.wire.transport = func(_id,m,_motion):q.append([g,1,m])
+		g.wire.transport = func(_id,m,_motion):q.append([h,2,m])
+		g.connected(1)
+		deliver(pair)
+		h.approve(true)
+		deliver(pair)
+		assert(g.phase=="playing" and h.get_snapshot()==g.get_snapshot())
+		g.leave()
+		h.lost(2)
+		h.leave()
+		assert(h.wire.peer==null and g.wire.peer==null and not h.discovery.socket)
+		assert(get_node_count()==count+2 and h.wire.received.get_connections().size()==1)
+	h.free()
+	g.free()
+	assert(get_node_count()==count)
+	print("100 in-memory reconnects nodes before/after=",count,"/",get_node_count()," sockets created=0")
+	return true

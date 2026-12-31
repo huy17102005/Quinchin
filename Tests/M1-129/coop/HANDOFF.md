@@ -38,3 +38,5 @@ Seed 129. Mỗi lần chạy dựng Game tạm. Không dùng dữ liệu chơi t
 17 · So sánh tip và tổ tiên, thử riêng cả hai lựa chọn trên hai slot. Ghim bản còn lại trước khi đổi.
 
 18 · Hai tiến trình qua hàng đợi tệp tạm. Đã sửa ID lệnh trùng sau khi mua thất bại. Hai vai so 32 trạng thái mỗi lượt, chuyển ngày một lần, kết toán và nạp lại. Chưa xác nhận ENet.
+
+19 · T01–T05 tự động một phần. Hai Godot đổi vai qua tệp, thêm 100 chu kỳ adapter RAM và 10.000 lệnh lõi. Không suy ra độ bền ENet từ các kết quả này.
