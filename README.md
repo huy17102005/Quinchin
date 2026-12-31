@@ -1,21 +1,22 @@
-# Vùng đất Quinchin
+# Capy · Acc 2 bàn giao Acc 1
 
-Dự án Godot 4.8 riêng của hai vợ chồng. Mã đang ở giai đoạn chuẩn bị, chưa có bản game chơi được. Giữ nguyên trạng thái chờ duyệt cho đến khi Huy mở mốc.
+**Capy nâu to, thành viên số 12, chỉ số 11** trong [bộ gia đình](https://github.com/huy17102005/Quinchin/blob/513c8a8da2da09568c874712a586f7f0f585960c/Game/features/M0-240/family/plush.gd). Mắt nhỏ khép hờ, mõm nâu, giọt nước mũi xanh. Hai bé Capy Móc Khóa và Capy C2 giữ nguyên.
 
-## Thiết lập bản sao Cloud tại mốc P0.5
+[Tải gói Godot 4.8](Capy-Quinchin-Godot-4.8.zip) · [Hướng dẫn](Kit/README.md) · [Xem 8 hướng](Preview/Capy-8-huong.gif) · [Tỉ lệ với Lê](Preview/Capy-Le.png)
 
-Ở thư mục gốc của bản sao sạch, dùng Python 3.10 trở lên và Git.
+![Capy và Lê chạy quanh ao](Preview/Capy-va-Le.gif)
 
-```sh
-python3 -B Tools/cloud_setup.py
-python3 -B Tools/qc.py status
-python3 -B Tools/qc.py probe
-```
+## Thử riêng
 
-Lần đầu, công cụ đối chiếu nội dung của hai mốc gốc rồi dựng sổ Git cục bộ riêng tại .p0/history.git. Lịch sử gốc đầy đủ vẫn ở máy chủ dự án. Công cụ giữ nguyên sổ đã có, không kết nối mạng, không mở mốc hay lên lịch. Kết quả ban đầu cần là P0 review và STOP_STAGE. Nếu nội dung không khớp, kiểm tra bản sao, các tệp ẩn và ký tự xuống dòng trước khi tiếp tục. Công cụ chỉ phục vụ nhập bản P0.5 đầu tiên.
+Mở [Kit/project.godot](Kit/project.godot), nhấn F5. Dùng mũi tên, Shift và Space. GIF quanh ao dùng tài nguyên Capy, [Lê](https://github.com/huy17102005/Quinchin/tree/ai/acc2/le-preview-v1) và ao thử để so chuyển động. Cảnh Godot trong gói chỉ cần tài nguyên Capy.
 
-## Kiểm tra
+## Ghi chú tích hợp
 
-- Chạy `python3 -B Tests/test_cloud_setup.py -v` để thử khởi tạo lại và từ chối bản sao thiếu dữ liệu.
-- Dùng Godot 4.8 stable và mẫu xuất Windows x64 khi chạy `python3 -B Tests/cloud_smoke.py /path/to/godot`. Đây là cảnh thử độc lập.
-- Đọc AGENTS.md và Docs/P0.md để theo dõi nhiệm vụ. Không lưu chứng thực, ảnh riêng, bản lưu game, tệp chạy hay thư mục .p0 vào kho chia sẻ.
+- Đứng chính diện ở tỉ lệ 1×, Capy cao 95 px, Lê cao 87 px. Cùng gốc tiếp đất (48, 100). Giữ cùng tỉ lệ khi đặt cạnh nhau.
+- Chỉ lấy [Kit/Capy](Kit/Capy) trong bản thử. Không merge nguyên nhánh, không chép đè cấu hình và không thay atlas chung của 13 bé. Bộ này có tám hướng, ô 96 × 112. Bộ gia đình cũ có bốn hướng, ô 64 × 64.
+- Capy.tscn hỗ trợ drive(velocity, look) với hướng nhìn tùy chọn và có HatAnchor. Bộ điều khiển bên ngoài vẫn chọn thành viên, xử lý di chuyển, va chạm và hành vi. Chỉ hiển thị một bóng.
+- Bộ thử qua năm nhóm kiểm tra Godot 4.8 headless trên macOS. Trong lúc nhập tài nguyên, macOS báo lỗi đọc chứng chỉ hệ thống. Đã nạp được tài nguyên và chạy bài thử cục bộ. Chưa kiểm tra Windows, cửa sổ thật hoặc tích hợp. Không chốt mốc hoặc PLAY.
+
+[Kiểm thử](Kit/Tests/verify.gd) · [Mã tạo hoạt ảnh](Kit/Source) · [SHA-256](SHA256SUMS)
+
+![Đứng, đi bộ và chạy](Preview/Capy-8-huong.gif)
