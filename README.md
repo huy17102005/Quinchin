@@ -1,3 +1,11 @@
+# Quinchin · Capy mini cho Acc 1
+
+**[Mở bộ Capy C2 và Capy Móc Khóa](Mini/README.md)** · [Tải ZIP Godot 4.8](Mini/CapyMini-Godot-4.8.zip) · [Cách tích hợp](Mini/Kit/README.md)
+
+Hai bé nhỏ nằm trọn trong Mini/. Phần dưới dành cho Capy lớn, số 11.
+
+---
+
 # Capy · Acc 2 bàn giao Acc 1
 
 **V2 · Chân ngắn và bè.** Mỗi bàn chân rộng 17 px khi đứng chính diện, hai đầu ngón tròn ló ra 7 px dưới bụng. Capy vẫn cao 95 px và giữ nguyên điểm tiếp đất.
