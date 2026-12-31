@@ -10,7 +10,7 @@ func _ready():
 	for i in 3:
 		var a = ACTOR.instantiate()
 		add_child(a)
-		a.scale = Vector2(3,3)
+		a.scale *= 6.0
 		actors.append(a)
 	_place()
 
@@ -30,7 +30,7 @@ func _process(dt):
 	if manual:
 		var prev := pos
 		var fast := Input.is_key_pressed(KEY_SHIFT)
-		pos=(pos+v.normalized()*(360 if fast else 96)*dt).clamp(Vector2(140,300),Vector2(820,468))
+		pos=(pos+v.normalized()*(120 if fast else 32) * actors[1].scale.x*dt).clamp(Vector2(140,300),Vector2(820,468))
 		for a in actors:
 			a.set_velocity((pos-prev)/maxf(dt,0.00001),fast)
 	else:

@@ -22,7 +22,7 @@ func update_visual(velocity: Vector2, look := Vector2.ZERO):
 
 Gọi update_visual sau khi tính vận tốc thực mỗi khung hình. Node cha xử lý di chuyển, AI và va chạm. Gốc là tâm bóng dưới chân. Cóc đi trên mặt đất, có HatAnchor bám đỉnh đầu. Ẩn Shadow nếu bản đồ đã vẽ bóng. Có thể dùng face(hướng) để nhìn khi đứng hoặc set_motion(hướng, chạy, nhịp) để chọn hoạt ảnh thủ công.
 
-Cóc và Capy Móc Khóa cùng tỉ lệ 0,5×. Ở khung đầu khi đứng chính diện, Cóc cao 85 px và ngang 41 px, Capy Móc Khóa cao 77 px và ngang 64 px trước khi thu nhỏ. Giữ cùng tỉ lệ nếu thay cỡ trên bản đồ. Miệng mở cố định, trán và mõm liền nhau, mắt thêu dấu X, xích đung đưa sau đầu. Tư thế trong ảnh mẫu đã được chuyển từ ngồi sang đứng.
+Bản V2 tăng đều kích thước Cóc thêm 5%. Cảnh Cóc dùng 0,525×, Capy Móc Khóa giữ 0,5×. Khi đứng chính diện, chiều cao hiển thị lần lượt khoảng 44,6 px và 38,5 px. Cóc cao hơn khoảng 16%. Khi đổi cỡ trên bản đồ, nhân tỉ lệ sẵn có của cả hai với cùng hệ số. Ảnh gốc của Cóc vẫn là 41 × 85 px ở khung đứng đầu tiên. Miệng mở cố định, trán và mõm liền nhau, mắt thêu dấu X, xích đung đưa sau đầu. Tư thế trong ảnh mẫu đã được chuyển từ ngồi sang đứng.
 
 Mỗi ô 96 × 112 px, mốc đất (48,98), tám hàng s, se, e, ne, n, nw, w, sw. Mỗi hàng 12 khung. idle, walk, run lần lượt 6, 12 và 18 hình/giây.
 

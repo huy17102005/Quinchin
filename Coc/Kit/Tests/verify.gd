@@ -11,6 +11,7 @@ func _initialize():
 func verify():
 	var a=ACTOR.instantiate()
 	root.add_child(a)
+	assert(a.scale.is_equal_approx(Vector2(0.525,0.525)))
 	assert(a.member==3 and not a.airborne() and a.sprite.position==Vector2(-48,-98))
 	var lib=a.sprite.sprite_frames
 	assert(lib.get_animation_names().size()==24)
@@ -69,7 +70,7 @@ func verify():
 	print("PASS 288 frames, open mouth, cream soles, slim build and standing height")
 	for i in 8:
 		for j in 8:
-			a.drive(V[i].normalized()*16.0)
+			a.drive(V[i].normalized()*16.8)
 			assert(is_equal_approx(a.sprite.speed_scale,1.0))
 			a.sprite.set_frame_and_progress(5,0.25)
 			a.drive(Vector2.RIGHT*102,V[j])
@@ -92,6 +93,7 @@ func verify():
 	Input.action_press("ui_right")
 	for i in 6:
 		await process_frame
+	assert(demo.actors[1].scale.is_equal_approx(Vector2(3.15,3.15)))
 	assert(demo.manual and demo.pos.x>480 and demo.actors[1].sprite.animation==&"walk_e")
 	Input.action_release("ui_right")
 	await process_frame
