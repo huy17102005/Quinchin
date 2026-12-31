@@ -116,3 +116,22 @@ func test5():
 	a.data.fund=0
 	assert(a.apply("fern",a.command("fern","buy"))=="unavailable")
 	return true
+
+func test6():
+	var w = preload("res://features/M1-129/coop/Wire.gd").new()
+	w.owner = "fern"
+	var h = {"profile":"poppy","game":State.GAME,"protocol":1,"confirm":true}
+	assert(w.admit(2,h.merged({"protocol":0},true))=="version")
+	assert(w.admit(2,h.merged({"profile":"fern"},true))=="profile")
+	assert(w.admit(2,h.merged({"confirm":false},true))=="consent")
+	assert(w.admit(2,h)=="pending" and not w.remote)
+	assert(w.admit(3,h)=="full")
+	w.decide(false)
+	assert(w.admit(3,h)=="pending")
+	w.decide(true)
+	assert(w.remote==3 and w.admit(4,h)=="full")
+	w.close()
+	var s = preload("res://features/M1-129/coop/CoopSession.gd").new()
+	assert(s.join_room("fern",{})!=OK)
+	s.free()
+	return true
