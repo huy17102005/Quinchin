@@ -266,3 +266,22 @@ func test12():
 	f.close()
 	assert(db.load_world().fund==30)
 	return true
+
+func test13():
+	var db = Session.Saves.new("rotate")
+	var a = State.new()
+	assert(db.pin("start",a.data))
+	for i in 16:
+		a.data.day=i
+		assert(db.save(a.data,"manual"))
+	assert(db.backups().size()==10 and db.fetch("milestones/start").day==0)
+	assert(not db.pin("start",a.data))
+	var old = a.snapshot()
+	old.schema=1
+	old.erase("history")
+	assert(db.migrate(old).schema==2 and old.schema==1)
+	old.schema=3
+	assert(db.migrate(old).is_empty())
+	assert(db.save(db.fetch("backups/"+db.backups()[1]),"choice"))
+	assert(db.load_world().day==13)
+	return true

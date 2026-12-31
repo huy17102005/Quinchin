@@ -53,8 +53,16 @@ func load_world() -> Dictionary:
 		var ref = fetch("worlds/"+name)
 		if ref is String and ref.is_valid_identifier():
 			var d = fetch("worlds/"+ref)
-			if State.valid(d):
-				return d
+			if d is Dictionary and d.get("schema",0)>State.SCHEMA:
+				error = "future"
+				return {}
+			var result = migrate(d)
+			if result:
+				return result
+	for name in backups():
+		var result = migrate(fetch("backups/"+name))
+		if result:
+			return result
 	return {}
 
 func save(d,reason):
@@ -69,7 +77,15 @@ func save(d,reason):
 	if not State.valid(fetch(tmp)) or not replace(tmp,path) or fail=="verified":
 		return false
 	var old = fetch("worlds/current")
+	if old is String and old.is_valid_identifier():
+		var previous = fetch("worlds/"+old)
+		if previous is Dictionary and previous.get("schema",0)>State.SCHEMA:
+			return false
+		if previous is Dictionary and previous.get("schema")==1 and not pin("schema1_"+unique(),migrate(previous)):
+			return false
 	if old is String and old.is_valid_identifier() and State.valid(fetch("worlds/"+old)):
+		if not promote("backups/"+old,fetch("worlds/"+old)):
+			return false
 		if not promote("worlds/previous",old):
 			return false
 	for key in State.IDS:
@@ -77,4 +93,36 @@ func save(d,reason):
 			return false
 	if fail=="pointer" or not promote("worlds/current",id):
 		return false
+	rotate()
 	return true
+
+func pin(name: String,d) -> bool:
+	var path = "milestones/"+name
+	return name.is_valid_identifier() and State.valid(d) and not FileAccess.file_exists(base+path) and promote(path,d)
+
+func migrate(raw) -> Dictionary:
+	if not raw is Dictionary or raw.get("schema") not in [1,State.SCHEMA]:
+		return {}
+	var copy = raw.duplicate(true)
+	if copy.schema==1:
+		copy.schema=State.SCHEMA
+		copy.merge({"history":[],"processed":copy.get("day",0)})
+	return copy if State.valid(copy) else {}
+
+func backups():
+	var names = Array(DirAccess.get_files_at(base+"backups")).filter(func(n):return n.begins_with("g") and n.is_valid_identifier())
+	names.sort()
+	names.reverse()
+	return names
+
+func rotate():
+	var names = backups()
+	for i in range(10,names.size()):
+		DirAccess.remove_absolute(base+"backups/"+names[i])
+	var keep = [fetch("worlds/current"),fetch("worlds/previous")]
+	for name in DirAccess.get_files_at(base+"worlds"):
+		if name.begins_with("g") and name.is_valid_identifier() and name not in keep and State.valid(fetch("worlds/"+name)):
+			for id in State.IDS:
+				for dir in ["profiles","settings"]:
+					DirAccess.remove_absolute(base+dir+"/"+id+"_"+name)
+			DirAccess.remove_absolute(base+"worlds/"+name)
