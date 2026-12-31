@@ -68,7 +68,34 @@ function make(n,mode,j){
    oval(bx+6*s*co+(x-bx-6*s*co)*f,by+4+(y-by-4)*f,rx,outline?5.7:4.6,outline?edge:far?(u,v)=>v>.48?shade:low:plush)
   }
  }
+ // A front-facing shoulder shares the chest fill. Only the exterior
+ // silhouette gets ink in the final contour pass.
+ function frontArm(s,stride){
+  const forward=-stride/(run?40/3:8)
+  const breath=idle?S(p+.15):0
+  const reach=15.6+.55*breath+.95*forward
+  const drop=.9+.65*breath-(run?2.6:1.6)*forward-.8*forward*forward
+  const xTip=bx+s*R(reach),yTip=by+R(drop)
+  const radius=4.8+.25*forward
+  for(let i=0;i<=12;i++){
+   const t=i/12,x=bx+s*(9.2+(reach-9.2)*t),y=by-4.4+(drop+4.4)*t-.6*S(PI*t)
+   const r=5.1+(radius-5.1)*t
+   oval(x,y,r,r+.3,(u,v)=>{
+    const outer=s*u
+    if(v>.67&&t>.4)return shade
+    if(v>.32&&t>.45||forward<-.45&&t>.68)return low
+    if(v<-.48&&outer>-.42)return light
+    return mid
+   })
+  }
+  // Small pads turn out of sight on the backswing.
+  if(forward>-.4){
+   for(const [u,v] of [[-2,-1],[0,-2],[2,-1]])dot(xTip+s*u,yTip+v,0x709da9)
+   oval(xTip,yTip+1,1.55,1.2,0x709da9)
+  }
+ }
  function arm({s,stride,z},near){
+  if(k===0)return frontArm(s,stride)
   const wave=idle?1.25*S(p+.2):0
   const x0=bx+9*s*co,y0=by-4
   const x1=R(bx+13.1*s*co+si*(1.7-stride*.67)+s*wave*.6)
@@ -77,7 +104,7 @@ function make(n,mode,j){
    let f=i/6,r=(border?4.6:3.55)+.38*f
    oval(x0+(x1-x0)*f,y0+(y1-y0)*f,r,r+.28,border?edge:near?plush:low)
   }
-  if(k===0||k===1&&s===sign){
+  if(k===1&&s===sign){
    for(let [u,v] of [[0,-2],[-2,0],[2,0],[0,1]])oval(x1+u,y1+v,1,1,0x709da9)
   }
  }
@@ -100,9 +127,10 @@ function make(n,mode,j){
   legs.forEach(v=>foot(v,rim))
   oval(bx,by,rx+(rim?1:0),11.8+(rim?1:0),rim?edge:plush)
  }
- if(k<=2)oval(bx+6.8*si,by+2.7,6.7-4.1*A(si)**3,6.8,ivory)
+ if(k>0&&k<=2)oval(bx+6.8*si,by+2.7,6.7-4.1*A(si)**3,6.8,ivory)
  if(k>=3)tail()
  if(k<=3)for(let v of legs)if(k===0||v.s===-sign)arm(v,true)
+ if(k===0)oval(bx,by+2.7,6.7,6.8,ivory)
  const tilt=(idle?.67:run?1.25:.94)*S(p+.43)*co+(idle?0:run?1:.48)*si
  const plot=(x,y,c)=>dot(hx+sign*x,hy+y+R(tilt*sign*x/20),c)
  for(let [x,y,c] of heads[k])plot(x,y,c)

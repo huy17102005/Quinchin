@@ -33,6 +33,15 @@ func verify():
 				assert(b.position.x>0 and b.end.x<96 and b.position.y>0 and b.end.y<110 and b.size.y>=49)
 				if i==0 and mode=="idle" and j==0:
 					assert(b.size==Vector2i(41,56) and b.end.y==101)
+				if i==0:
+					# Both shoulders must join the chest without an internal outline.
+					var phase=j*PI/6.0
+					var cx=48+floori(0.5+sin(phase-0.45)*{"idle":0.85,"walk":1.4,"run":1.85}[mode])
+					var cy=85+floori(0.5+{"idle":0.88*sin(phase),"walk":1.45*sin(2*phase),"run":-1.3+2.35*cos(2*phase-PI/3.0)}[mode])
+					for sy in range(cy-4,cy-1):
+						for sx in range(cx-13,cx+14):
+							var pixel=tile.get_pixel(sx,sy)
+							assert(pixel.a>0.9 and (pixel.to_rgba32() >> 8)!=0x305860)
 				var eyes:=0
 				var brows:=0
 				var smile:=0
@@ -77,7 +86,7 @@ func verify():
 				actor.set_motion(V[i],mode=="run")
 			assert(actor.sprite.animation==StringName(key))
 	assert(count==288)
-	print("PASS 288 frames, brow dots, eyes, smile, laugh, back and size")
+	print("PASS 288 frames, brow dots, eyes, smile, laugh, back, shoulder continuity and size")
 	for i in 8:
 		for j in 8:
 			a.drive(V[i].normalized()*32.0)
