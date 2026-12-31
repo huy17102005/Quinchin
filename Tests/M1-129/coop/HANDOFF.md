@@ -53,11 +53,30 @@ này chỉ áp dụng cho bản thử và dữ liệu mẫu. Chi tiết điểm 
 | T01 | Hai tiến trình thật, đổi chủ giữa hai lượt, mỗi lượt 32 trạng thái so sánh không sai khác. Hai vùng, hai túi, 30/60/144 bước mỗi giây mô phỏng | Truyền bản tin qua tệp cục bộ. Chưa thử hai máy, Xbox, tốc độ render và ENet |
 | T02 | 1.000 hoán vị, phát lại sau lưu, 10.000 lệnh so hai lõi với 10.000 lần gửi lại, sai khác 0. Lượt đo seed 129 mất 1.830 ms cho bài lõi | Chưa đo tải mạng thật |
 | T03 | Ngủ riêng, sát giao năm, bước nhiều ngày. Mẻ nung và tiền thùng chỉ ghi một lần | Dữ liệu thu nhỏ, không phải M2 |
-| T04 | Kiểm tra chuyển quyền hai chiều và rớt ở từng bước qua hàng đợi RAM. Kiểm tra 100 vòng ghép/rời bằng adapter RAM, node trước/sau 1/1, socket mở 0. Chọn từng nhánh và giữ bản khác | Chưa cắt LAN thật. Khôi phục RAM và dừng tiến trình ghi là hai bài riêng |
+| T04 | Kiểm tra chuyển quyền hai chiều và rớt ở từng bước qua hàng đợi RAM. Kiểm tra 100 vòng ghép/rời bằng adapter RAM, node trước/sau 1/1, socket mở 0. Chọn từng nhánh và giữ bản khác | Chưa cắt LAN thật. Đã bổ sung 4 ca dừng chủ giữa giao dịch qua tệp |
 | T05 | Runner dừng tiến trình con trước khi đổi con trỏ, tiến trình mới đọc lại và không cấp trùng. Tệp cắt, 16 lần lưu, 10 dự phòng, mốc ghim. Mô phỏng lỗi quyền và hết chỗ | Chưa thử mất điện, nâng bản Windows portable hoặc đầy ổ đĩa thật |
 
-Đầu ra chuẩn cần có PASS suite 20, PASS restart và PASS pair cho mỗi vai
-ở cả hai lượt. Hàng đợi tệp chỉ dùng trong pair.gd ở chế độ files. Runner
+### Kiểm tra bổ sung cho phần 16 và 17
+
+Ở phần 16, chạy riêng bằng --failover hoặc cùng bài 16. Lần lượt để
+Poppy và Fern làm khách mua hạt cuối. Sau khi xử lý lệnh, runner dừng
+tiến trình chủ trước khi gửi trạng thái hoặc sau khi gửi trạng thái nhưng
+chưa trả kết quả. Khách nhận thông báo mất kết nối mô phỏng. Nếu chưa
+nhận trạng thái, lệnh cũ bị từ chối và khách gửi lại cùng mã đơn trong
+phiên mới. Nếu đã nhận trạng thái, khách không cần mua lại.
+
+Cả 4 ca khởi động lại hai tiến trình, chọn bản khách và giữ mốc của chủ
+còn 30 đồng. Cả hai bản lưu có đúng một đơn, một hạt ở túi người mua,
+quỹ và kho đều bằng 0. Gửi lại mã đơn không đổi trạng thái. So toàn bộ
+hai bản trước và sau khi gửi lại, sai khác 0. Dùng tệp tạm cho truyền tin,
+không đo thời gian phát hiện mất kết nối của ENet.
+
+Ở phần 17, thử lại lỗi chủ vẫn đồng bộ với khách mang bản lưu không
+liên quan. Đã sửa và kiểm tra từ chối cả thế giới khác và schema sai.
+Phòng vẫn mở, trạng thái chủ không đổi. Tiếp theo cần thử trên ENet.
+
+Đầu ra cần có PASS suite 20, PASS restart, 4 PASS failover, 8 PASS rejoin
+và PASS pair cho mỗi vai ở cả hai lượt. Runner
 đọc và ghi trong thư mục tạm riêng, đặt timeout, chỉ dừng tiến trình con của
 nó. Mỗi lượt tạo project mới, không tự dùng lại slot của lượt trước.
 Không dùng thông tin đăng nhập hoặc dữ liệu gia đình.
@@ -78,6 +97,7 @@ python3 bằng py -3. Dùng bản console để thu nhật ký.
 ```sh
 python3 Tests/M1-129/coop/run.py
 python3 Tests/M1-129/coop/run.py 16
+python3 Tests/M1-129/coop/run.py --failover
 python3 Tests/M1-129/coop/run.py --pack
 python3 Tests/M1-129/coop/run.py --enet
 python3 Tests/M1-129/coop/run.py --enet-stress

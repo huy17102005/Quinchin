@@ -100,12 +100,57 @@ def pair(first, net=False, run_id=""):
                 p.kill()
                 print(p.communicate(timeout=5)[0][-1000:])
 
+def failover(first, cut):
+    """Test loss on either side of publishing the authoritative state."""
+    case = "loss_" + first + "_" + cut
+    for stage in (cut, "rejoin"):
+        folder = game / (case + "_" + stage)
+        folder.mkdir()
+        jobs = []
+        try:
+            for role in ("host", "guest"):
+                jobs.append(launch(["-s", "failover.gd", "--", role, folder.name,
+                                    stage, first, case], case + role))
+            host, guest = jobs
+            if stage == "rejoin":
+                finish(host, "PASS rejoin host", 22)
+                finish(guest, "PASS rejoin guest", 22)
+                continue
+            deadline = time.monotonic() + 12
+            while not (folder / "stop_here").is_file():
+                if any(p.poll() is not None for p in jobs) or time.monotonic()>deadline:
+                    raise RuntimeError("Stopped before checkpoint " + case)
+                time.sleep(0.01)
+            if host.poll() is not None:
+                raise RuntimeError("Unexpected host exit")
+            host.kill()
+            output = host.communicate(timeout=5)[0]
+            if "ERROR:" in output or not host.returncode:
+                raise RuntimeError(output)
+            (folder / "host_gone").touch()
+            finish(guest, "PASS failover " + cut, 22)
+        finally:
+            for p in jobs:
+                if p.poll() is None:
+                    p.kill()
+                if not p.stdout.closed:
+                    print(p.communicate(timeout=5)[0][-900:])
+
+
+def failover_matrix():
+    for buyer in ("poppy", "fern"):
+        for cut in ("before", "after"):
+            failover(buyer, cut)
+
+
 def main():
     print(work,flush=True)
     args = sys.argv[1:]
     if not subprocess.check_output([engine, "--version"],text=True).startswith("4.8."):
         raise SystemExit("Requires Godot 4.8")
-    if "--pack" in args:
+    if args == ["--failover"]:
+        failover_matrix()
+    elif "--pack" in args:
         import zipfile
         with zipfile.ZipFile(work / "Quinchin-Coop.zip", "w", zipfile.ZIP_DEFLATED) as archive:
             for directory in [origin,here]:
@@ -132,6 +177,7 @@ def main():
             raise SystemExit("Choose part numbers 1-20")
         if not args or "16" in args:
             stop_test()
+            failover_matrix()
         if not args or "18" in args or "19" in args:
             pair("poppy")
             pair("fern")

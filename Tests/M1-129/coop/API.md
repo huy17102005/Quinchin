@@ -22,6 +22,12 @@ show_pair_question do bên ghép cung cấp. Chỉ gọi approve(true) sau xác 
 approve(false) để từ chối. Với phòng mới, thay start_solo bằng host_room.
 Không dùng tên hiển thị hoặc số peer để xác định túi.
 
+Trước khi gọi join_room, đặt joining_copy bằng bản lưu muốn đối chiếu
+hoặc {} nếu tham gia lần đầu. Khi chủ duyệt, bản sai định dạng, khác
+thế giới, khác seed hoặc không chung lịch sử sẽ bị từ chối trước khi
+đồng bộ. Khách nhận recovery_notice("unrelated") rồi trở về idle.
+Bản hợp lệ có lịch sử khác nhưng chung nguồn cần chọn qua approve_branch.
+
 | Lời gọi | Giá trị và thời điểm |
 | --- | --- |
 | use_slot(slot: String) | void, chọn namespace thử bằng định danh đơn giản trước khi lưu |

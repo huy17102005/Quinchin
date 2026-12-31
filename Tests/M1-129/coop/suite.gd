@@ -172,12 +172,13 @@ func test8():
 
 const Session = preload("res://features/M1-129/coop/CoopSession.gd")
 
-func linked(first="poppy") -> Array:
+func linked(first="poppy", saved={}) -> Array:
 	var h = Session.new()
 	var g = Session.new()
 	var q = []
 	h.start_solo(first,{})
 	h.set_phase("hosting")
+	g.joining_copy = saved
 	g.me = "fern" if first=="poppy" else "poppy"
 	g.set_phase("joining")
 	h.wire.transport = func(_id,m,_motion):q.append([g,1,m])
@@ -346,6 +347,20 @@ func test16():
 	return true
 
 func test17():
+	for saved in [State.new(999).snapshot(), {"schema":-1}]:
+		var pair = linked("poppy",saved)
+		var h = pair[0]
+		var g = pair[1]
+		var before = h.get_snapshot()
+		var notices = []
+		g.recovery_notice.connect(func(msg):notices.append(msg))
+		h.approve(true)
+		deliver(pair)
+		assert(g.phase=="idle" and notices==["unrelated"])
+		assert(h.phase=="hosting" and h.wire.remote==0 and h.wire.pending.is_empty())
+		assert(h.get_snapshot()==before and h.candidates.is_empty())
+		h.free()
+		g.free()
 	for index in [0,1]:
 		var a = Session.new()
 		var b = Session.new()

@@ -89,18 +89,25 @@ func receive(sender: int, m: Dictionary):
 func approve(yes: bool):
 	if wire.pending.is_empty():
 		return
-	if yes:
-		var alt = wire.pending.get("copy")
-		if alt is Dictionary and not alt.is_empty():
-			checkpoint()
-			if offer_choice(alt) in ["incoming","local","fork"]:
-				return
-		finish_pair()
-	else:
-		candidates.clear()
-		summaries.clear()
-		var id = wire.decide(false)
-		wire.send(id,{"type":"deny","reason":"declined"})
+	if not yes:
+		deny_pair("declined")
+		return
+	var alt = wire.pending.get("copy",{})
+	# Never start syncing over an incompatible save, even after consent.
+	if not alt is Dictionary or (not alt.is_empty() and compare(alt)=="unrelated"):
+		deny_pair("unrelated")
+		return
+	if not alt.is_empty():
+		checkpoint()
+		if offer_choice(alt) in ["incoming","local","fork"]:
+			return
+	finish_pair()
+
+func deny_pair(reason: String):
+	candidates.clear()
+	summaries.clear()
+	var id = wire.decide(false)
+	wire.send(id,{"type":"deny","reason":reason})
 
 func leave():
 	discovery.close()
