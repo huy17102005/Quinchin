@@ -1,0 +1,6 @@
+# M1-129 · Hai người, một nông trại
+
+Đối chiếu Quinchin_240.md tại c9326b8, các mục 040/042/044/045, 128–133, 212 và T01–T05.
+Chạy python3 Tests/M1-129/coop/run.py [số phần] với GODOT trỏ tới Godot 4.8.
+Seed 129. Mỗi lần chạy dựng Game tạm. Không dùng dữ liệu chơi thật.
+01 · Nạp Farm.tscn, tách hai túi, thiết lập, bản sao và thư mục thử. Tiếp theo kiểm lệnh.
