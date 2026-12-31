@@ -83,7 +83,8 @@ function make(n,mode,j){
    oval(x,y,r,r+.3,(u,v)=>{
     const outer=s*u
     if(v>.67&&t>.4)return shade
-    if(v>.32&&t>.45||forward<-.45&&t>.68)return low
+    // Keep the mint base on both swings. Shade only the underside.
+    if(v>.32&&t>.45)return low
     if(v<-.48&&outer>-.42)return light
     return mid
    })

@@ -42,6 +42,15 @@ func verify():
 						for sx in range(cx-13,cx+14):
 							var pixel=tile.get_pixel(sx,sy)
 							assert(pixel.a>0.9 and (pixel.to_rgba32() >> 8)!=0x305860)
+					# Both palms keep a lit area even on the backswing.
+					for side_sign in [-1,1]:
+						var lit:=0
+						for py in range(cy-3,cy+4):
+							for distance in range(13,18):
+								var color=tile.get_pixel(cx+distance*side_sign,py)
+								if (color.to_rgba32() >> 8) in [0xa1d2ca,0xb9e1d9]:
+									lit+=1
+						assert(lit>=4)
 				var eyes:=0
 				var brows:=0
 				var smile:=0
