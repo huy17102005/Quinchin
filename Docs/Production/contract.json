@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "example": "fixture_only",
+  "view": {
+    "revision": 7,
+    "day": 29,
+    "second": 86399,
+    "seed": 129,
+    "players": {
+      "player.1": {
+        "zone_id": "farm",
+        "tile": [
+          2,
+          3
+        ]
+      },
+      "player.2": {
+        "zone_id": "farm",
+        "tile": [
+          3,
+          3
+        ]
+      }
+    },
+    "wallet": 10,
+    "life": {},
+    "adventure": {
+      "stock": {
+        "item.seed": 1
+      }
+    }
+  },
+  "command": {
+    "schema": 1,
+    "session_id": "fixture.room",
+    "command_id": "fixture.buy.001",
+    "actor_id": "player.1",
+    "expected_revision": 7,
+    "kind": "shop.buy",
+    "payload": {
+      "item_id": "item.seed",
+      "quantity": 1,
+      "shop_id": "fixture.shop"
+    }
+  },
+  "fixture_price": 10,
+  "expected": {
+    "after_first": {
+      "revision": 8,
+      "wallet": 0,
+      "stock": 0,
+      "granted_total": 1
+    },
+    "after_same_command": {
+      "revision": 8,
+      "wallet": 0,
+      "stock": 0,
+      "granted_total": 1
+    },
+    "after_other_actor_stale": {
+      "ok": false,
+      "reason": "stale_revision",
+      "effects": [],
+      "events": []
+    }
+  }
+}

@@ -1,0 +1,9 @@
+# Acc 2 • Mỹ thuật, gia đình và đời sống
+
+Nhánh ai/acc2/M0-240/life-v1. Mở trong thư mục mới, giữ nguyên công việc cũ. Đọc README.md, BASES.md, rồi chạy python3 -B plan.py B01 trong Docs/Production. Thực hiện B01–B11 trọn tuyến. Tự kiểm thử, ghi checkpoint và làm tiếp khi đủ điều kiện. Không chờ Huy duyệt từng bước lập trình.
+
+1. Giữ mọi phần chưa đồng bộ ở nhánh cũ. Đối chiếu co-op và HANDOFF với SHA trong BASES.md. Bàn giao phần đã có cho A, ghi phần còn thiếu, không tự mở thêm nhánh mạng. Không sửa bản mà A đã nhận. Tiếp tục tạo hình ngay cả khi A chưa chạy thử Windows.
+2. Kiểm tra mẫu Lê và Capy V2 ở cỡ chơi. Lập bảng 13 dòng gồm ID, tên, ảnh đã có tại máy này, tỉ lệ, palette, điểm chân, điểm nón, động tác, đường dẫn, test và trạng thái Huy duyệt. Làm Chupachup trước nếu đã có ảnh, sau đó các bé chưa có mẫu chi tiết. Mỗi lần xuất preview mặt trước, sau, bên, chéo và chuyển động, kèm scene, atlas, nguồn có thể chỉnh sửa. Chưa có ảnh thì dùng mẫu family-v1 làm phác thảo và làm các phần khác. Không coi phác thảo là ngoại hình cuối.
+3. Gấu Chuối và Chupachup lơ lửng, phần dưới Chupachup là đuôi. Dưa Hấu và Lê có chân. Thỏ Anh và Em cùng mẫu mặt, khác tầm vóc và nhịp. Không lẫn ba Capy. Chỉ Lê là gái. Đặc điểm được may sẵn giữ nguyên, chỉ thêm một nón trang trí. Bố mẹ dùng ảnh khi được cung cấp, không tự bịa diện mạo thật. Chuyển ảnh trực tiếp giữa Huy và acc 2, không đưa ảnh gốc vào repo.
+4. Sau đợt nhân vật, hoàn thiện hệ đời sống và nông trại thực sự chơi được theo work.tsv. Dùng contract.json để thử với kho giả, thời gian giả và mã sự kiện giả. Không viết bản sao hệ tiền, lưu, chiến đấu hay kịch bản của A.
+5. Mốc gửi đầu tiên là một bé mới có 8 hướng, ảnh chụp rõ và bài thử đổi hướng. Chờ duyệt mẫu đó thì tiếp tục phần khác. Khi đủ bằng chứng ghi READY trong Delivery/B/HANDOFF.md. Không ghi nhận đạt PLAY.
