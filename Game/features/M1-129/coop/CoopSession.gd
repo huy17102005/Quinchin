@@ -109,8 +109,93 @@ func lost(id):
 	if wire.pending.get("sender")==id:
 		wire.pending.clear()
 
+
+var barrier := -1
+var backlog := []
+var accumulator := 0.0
+
+
+func publish():
+	var state = get_snapshot()
+	snapshot_ready.emit(state.duplicate(true))
+	if wire.remote:
+		if barrier>=0:
+			backlog.append(state)
+		else:
+			wire.send(wire.remote,{"type":"state","value":state})
+
+func submit(command: Dictionary) -> String:
+	if phase not in ["playing","hosting","solo","syncing"] or (not authority and phase!="playing"):
+		return "inactive"
+	if not authority:
+		wire.send(1,{"type":"cmd","value":command})
+		return "queued"
+	return execute(me,command)
+
+func execute(actor, c) -> String:
+	var result = core.apply(actor,c)
+	if result=="ok":
+		publish()
+	var id = str(c.get("id",""))
+	if actor==me:
+		command_result.emit(id,result)
+	else:
+		wire.send(wire.remote,{"type":"result","id":id,"result":result})
+	return result
+
+func handle(sender,m):
+	if authority:
+		if not wire.remote or sender!=wire.remote:
+			return
+		match m.type:
+			"ack":
+				if barrier<0 or m.get("revision")!=barrier or m.get("session")!=core.data.session:
+					return
+				barrier = -1
+				for state in backlog:
+					wire.send(sender,{"type":"state","value":state})
+				backlog.clear()
+				set_phase("playing")
+				wire.send(sender,{"type":"ready","revision":core.data.revision})
+			"resync":
+				sync()
+			"cmd":
+				if phase=="playing" and m.get("value") is Dictionary:
+					execute(wire.guest,m.value)
+			_:
+				extra(sender,m)
+	elif sender==1:
+		match m.type:
+			"base","state":
+				if not State.valid(m.get("value")):
+					return
+				var d = m.value
+				if m.type=="state":
+					if d.session!=core.data.session or d.revision<=core.data.revision:
+						return
+					if d.revision!=core.data.revision+1:
+						set_phase("syncing")
+						wire.send(1,{"type":"resync"})
+						return
+				core.data = d.duplicate(true)
+				confirmed = get_snapshot()
+				snapshot_ready.emit(get_snapshot())
+				if m.type=="base":
+					set_phase("syncing")
+					wire.send(1,{"type":"ack","revision":d.revision,"session":d.session})
+			"ready":
+				if m.get("revision")==core.data.revision:
+					set_phase("playing")
+			"result":
+				command_result.emit(str(m.get("id","")),str(m.get("result","")))
+			_:
+				extra(sender,m)
+
+func extra(_sender,_m):
+	pass
+
 func sync():
 	set_phase("syncing")
-
-func handle(_sender,_m):
-	pass
+	barrier = core.data.revision
+	backlog.clear()
+	wire.send(wire.remote,{"type":"base","value":get_snapshot()})

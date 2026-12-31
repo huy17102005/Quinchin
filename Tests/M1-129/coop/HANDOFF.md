@@ -16,3 +16,5 @@ Seed 129. Mỗi lần chạy dựng Game tạm. Không dùng dữ liệu chơi t
 06 · Ghép cặp và ENet · Phải xác nhận hai phía, kiểm phiên bản, hồ sơ và từ chối người thứ ba ở lớp logic. Chưa xác nhận socket thật.
 
 07 · Tìm phòng UDP chỉ khi chủ động. Mô phỏng mất thông báo, loại trùng và hết hạn sau 3,5 giây.
+
+08 · Đồng bộ R, ACK, xếp thay đổi, thiếu revision thì lấy lại ảnh. Đã so toàn bộ hai bản sau khi bỏ một gói.

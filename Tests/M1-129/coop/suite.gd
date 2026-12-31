@@ -146,3 +146,51 @@ func test7():
 	d.close()
 	assert(not d.socket)
 	return true
+
+func test8():
+	var pair = linked()
+	var host = pair[0]
+	var guest = pair[1]
+	var q = pair[2]
+	host.approve(true)
+	assert(host.submit(host.core.command("poppy","move",{"dx":1}))=="ok")
+	deliver(pair,1)
+	assert(guest.phase=="syncing" and guest.submit({})=="inactive")
+	deliver(pair)
+	assert(host.get_snapshot()==guest.get_snapshot() and guest.phase=="playing")
+	for i in 2:
+		host.submit(host.core.command("poppy","move",{"dx":1}))
+	q.pop_front()
+	deliver(pair)
+	assert(host.get_snapshot()==guest.get_snapshot())
+	assert(guest.submit(guest.core.command("fern","move",{"dx":1}))=="queued")
+	deliver(pair)
+	assert(host.get_snapshot()==guest.get_snapshot())
+	host.free()
+	guest.free()
+	return true
+
+const Session = preload("res://features/M1-129/coop/CoopSession.gd")
+
+func linked(first="poppy") -> Array:
+	var h = Session.new()
+	var g = Session.new()
+	var q = []
+	h.start_solo(first,{})
+	h.set_phase("hosting")
+	g.me = "fern" if first=="poppy" else "poppy"
+	g.set_phase("joining")
+	h.wire.transport = func(_id,m,_motion):q.append([g,1,m])
+	g.wire.transport = func(_id,m,_motion):q.append([h,2,m])
+	var pair = [h,g,q]
+	g.connected(1)
+	deliver(pair)
+	return pair
+
+func deliver(pair, limit=60):
+	var q = pair[2]
+	for i in limit:
+		if q.is_empty():
+			break
+		var packet = q.pop_front()
+		packet[0].receive(packet[1],packet[2])
