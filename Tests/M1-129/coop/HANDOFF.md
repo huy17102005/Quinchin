@@ -10,3 +10,5 @@ Seed 129. Mỗi lần chạy dựng Game tạm. Không dùng dữ liệu chơi t
 03 · Ngày 1.800 giây, ba nhịp khung, bước dài, đổi mùa và năm.
 
 04 · Ngủ và thức độc lập, ngủ sát cuối Đông, cảnh chung dừng giờ.
+
+05 · Chặng A · 1.000 hoán vị seed 129, hai chủ thể tranh món cuối, kiểm gửi lại sau tuần tự hóa. Tiếp đến thử phòng. Socket UDP localhost bị từ chối, ENet trả 20 ở bước thăm dò.

@@ -136,5 +136,24 @@ func special(d,p,c):
 		return "ok"
 	return trade(d,p,c)
 
-func trade(_d,_p,_c):
-	return "unknown"
+
+func trade(d,p,c):
+	var buying = c.op=="buy"
+	if not buying and c.op!="take":
+		return "unknown"
+	var target := Vector2i(6,4) if buying else Vector2i(9,5)
+	if p.area!="farm" or abs(p.x-target.x)+abs(p.y-target.y)>1:
+		return "distance"
+	if buying:
+		if d.fund<30 or d.stock<1:
+			return "unavailable"
+		d.stock -= 1
+		d.fund -= 30
+		p.bag.seed += 1
+	else:
+		if d.chest<1:
+			return "empty"
+		d.chest -= 1
+		p.bag.ore += 1
+	d.orders[c.id] = {"actor":p.id,"op":c.op,"seq":c.seq}
+	return "ok"

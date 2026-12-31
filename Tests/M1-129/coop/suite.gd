@@ -83,3 +83,36 @@ func test4():
 	a.advance(1800)
 	assert(a.data.day==121)
 	return true
+
+func test5():
+	var rng = RandomNumberGenerator.new()
+	rng.seed = 129
+	for i in 1000:
+		var a = State.new()
+		var buy = i%2==0
+		for p in a.data.profiles.values():
+			p.x = 6 if buy else 9
+			p.y = 4 if buy else 5
+		var op = "buy" if buy else "take"
+		var queue = []
+		for id in State.IDS:
+			var c = a.command(id,op)
+			for mutation in [{},{},{"qty":0},{"qty":2},{"actor":"other"},{"seq":4},{"revision":3}]:
+				queue.append([id,c.merged(mutation,true)])
+		while queue:
+			var item = queue.pop_at(rng.randi_range(0,queue.size()-1))
+			a.apply(item[0],item[1])
+		assert(a.data.revision==1 and a.data.orders.size()==1)
+		var key = "seed" if buy else "ore"
+		assert(a.data.profiles.fern.bag[key]+a.data.profiles.poppy.bag[key]==1)
+		assert(a.data.fund==(0 if buy else 30))
+		var b = State.new()
+		b.data = bytes_to_var(var_to_bytes(a.data))
+		var receipt = b.data.orders.values()[0]
+		assert(b.apply(receipt.actor,b.command(receipt.actor,op,{"id":b.data.orders.keys()[0]}))=="duplicate")
+	var a = State.new()
+	assert(a.apply("fern",a.command("fern","buy"))=="distance")
+	a.data.profiles.fern.x=6
+	a.data.fund=0
+	assert(a.apply("fern",a.command("fern","buy"))=="unavailable")
+	return true
