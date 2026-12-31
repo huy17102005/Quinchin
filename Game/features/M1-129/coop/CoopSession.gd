@@ -70,12 +70,13 @@ func join_room(profile: String, endpoint: Dictionary) -> int:
 
 func connected(id):
 	if not authority and id==1:
-		wire.send(1,{"type":"hello","profile":me,"game":State.GAME,"protocol":State.PROTOCOL,"confirm":true})
+		wire.send(1,{"type":"hello","profile":me,"game":State.GAME,"protocol":State.PROTOCOL,"confirm":true,"copy":joining_copy})
 
 func receive(sender: int, m: Dictionary):
 	if authority and m.type=="hello":
 		var answer = wire.admit(sender,m)
 		if answer=="pending":
+			wire.pending["copy"] = m.get("copy",{})
 			pairing_requested.emit(m.profile)
 		else:
 			wire.send(sender,{"type":"deny","reason":answer})
@@ -86,14 +87,27 @@ func receive(sender: int, m: Dictionary):
 		handle(sender,m)
 
 func approve(yes: bool):
-	var id = wire.decide(yes)
-	if id and yes:
-		core.data.profiles[wire.guest].active = true
-		sync()
-	elif id:
+	if wire.pending.is_empty():
+		return
+	if yes:
+		var alt = wire.pending.get("copy")
+		if alt is Dictionary and not alt.is_empty():
+			checkpoint()
+			if offer_choice(alt) in ["incoming","local","fork"]:
+				return
+		finish_pair()
+	else:
+		candidates.clear()
+		summaries.clear()
+		var id = wire.decide(false)
 		wire.send(id,{"type":"deny","reason":"declined"})
 
 func leave():
+	discovery.close()
+	advertised = false
+	candidates.clear()
+	summaries.clear()
+	joining_copy = {}
 	timeout = 0.0
 	transfer = ""
 	barrier = -1
@@ -111,11 +125,16 @@ func _exit_tree():
 
 func _process(_dt):
 	wire.pump()
+	if advertised:
+		advert_delay -= _dt
+		if advert_delay<=0:
+			discovery.announce(0 if wire.remote else 1)
+			advert_delay = 1.0
 	if timeout>0:
 		timeout -= _dt
 		if timeout<=0:
 			interrupted()
-	if authority and automatic and phase in ["solo","hosting","playing"]:
+	if candidates.is_empty() and authority and automatic and phase in ["solo","hosting","playing"]:
 		var elapsed = core.clock.call() if core.clock.is_valid() else _dt
 		if core.advance(elapsed):
 			publish()
@@ -157,7 +176,7 @@ func publish():
 			wire.send(wire.remote,{"type":"state","value":state})
 
 func submit(command: Dictionary) -> String:
-	if phase not in ["playing","hosting","solo","syncing"] or (not authority and phase!="playing"):
+	if not candidates.is_empty() or phase not in ["playing","hosting","solo","syncing"] or (not authority and phase!="playing"):
 		return "inactive"
 	if not authority:
 		predict(command)
@@ -293,7 +312,7 @@ func use_slot(slot: String):
 	storage = Saves.new(slot)
 
 func request_save(reason: String) -> bool:
-	if not authority or storage==null:
+	if not authority or storage==null or phase not in ["solo","hosting","playing","syncing"]:
 		return false
 	checkpoint()
 	return storage.save(core.snapshot(),reason)
@@ -426,4 +445,30 @@ func choose(index: int) -> bool:
 	candidates.clear()
 	summaries.clear()
 	recovery_notice.emit("Đã giữ bản kia tại milestones/"+key)
+	return true
+
+var discovery = preload("Discovery.gd").new()
+var joining_copy := {}
+var advertised := false
+var advert_delay := 0.0
+
+func approve_branch(index):
+	if not wire.pending or not choose(index):
+		return false
+	core.data.profiles[me].active = true
+	finish_pair()
+	return true
+
+func finish_pair():
+	var id = wire.decide(true)
+	if id:
+		core.data.profiles[wire.guest].active = true
+		sync()
+
+func graceful_exit():
+	if authority and phase=="playing":
+		return request_handoff()
+	if authority and storage and not request_save("exit"):
+		return false
+	leave()
 	return true

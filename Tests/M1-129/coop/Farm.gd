@@ -23,6 +23,7 @@ func _ready():
 		err = s.join_room(me,{"port":int(a[1]),"confirm":true})
 	else:
 		err = s.start_solo(me,{})
+	setup_lan()
 	if err:
 		note = "Không mở được phòng (%d)"%err
 
@@ -42,6 +43,7 @@ func issue(op, args={}):
 func _unhandled_key_input(event):
 	if not event.pressed or event.echo:
 		return
+	tools(event.keycode)
 	match event.keycode:
 		KEY_Y: s.approve(true)
 		KEY_N: s.approve(false)
@@ -60,9 +62,13 @@ func _unhandled_key_input(event):
 				issue("take")
 
 func _process(dt):
+	if s.discovery.socket and not s.advertised:
+		rooms = s.discovery.poll(Time.get_ticks_msec())
+		if rooms:
+			note = "Phòng " + str(rooms.keys()) + " • Nhập IP rồi F7"
 	cooldown -= dt
 	var dir = Input.get_vector("ui_left","ui_right","ui_up","ui_down")
-	if cooldown<=0 and dir.length()>0.4 and s.phase in ["playing","hosting","solo"]:
+	if not address.has_focus() and cooldown<=0 and dir.length()>0.4 and s.phase in ["playing","hosting","solo"]:
 		var horizontal = abs(dir.x)>abs(dir.y)
 		issue("move",{"dx":int(sign(dir.x)) if horizontal else 0,"dy":0 if horizontal else int(sign(dir.y))})
 		cooldown = 0.14
@@ -143,4 +149,74 @@ func _draw():
 		if other.sleep:
 			text(x,v.y-7,"Zzz")
 	text(22,487,"Mũi tên di chuyển • E tại giường, quầy, rương hoặc cổng • E thức dậy • V xem bạn khi ngủ")
-	text(22,517,"Đi cùng nhau qua mạng nội bộ • Chủ nhấn Y để nhận khách")
+	text(22,517,"F5 lưu • F6 mở • F7 vào • F8 tìm • F9 nạp • H rời • Q việc phụ • Y/N ghép cặp")
+	comparison()
+
+var address := LineEdit.new()
+var rooms := {}
+const PORT := 42129
+
+func setup_lan():
+	s.use_slot(me)
+	address.position = Vector2(694,20)
+	address.size = Vector2(246,38)
+	address.placeholder_text = "IP nội bộ • F6 / F7"
+	add_child(address)
+	address.text_submitted.connect(func(_value):address.release_focus())
+	s.branch_choice_required.connect(func(_choices):note = "Chọn 1 hoặc 2")
+	s.phase_changed.connect(func(_value):pending_id = "")
+
+func lan(host):
+	var ip = address.text.strip_edges()
+	if not s.Wire.private_ip(ip) or s.phase not in ["idle","solo"]:
+		note = "Cần IP nội bộ hợp lệ và phiên riêng"
+		return
+	var d = s.get_snapshot()
+	s.leave()
+	var opts = {"ip":ip,"port":PORT,"lan":true,"confirm":true}
+	if host:
+		if s.host_room(me,d,opts)==OK:
+			s.advertised = s.discovery.open(true,false,PORT+1,false)==OK
+			note = "Đang chờ khách"
+		else:
+			s.start_solo(me,d)
+			note = "Không tạo được phòng"
+	else:
+		me = "fern" if me=="poppy" else me
+		s.use_slot(me)
+		s.joining_copy = s.storage.load_world()
+		if s.join_room(me,opts)!=OK:
+			note = "Không vào được phòng"
+
+func tools(key):
+	match key:
+		KEY_F5:
+			note = "Đã lưu" if s.request_save("manual") else "Chỉ chủ phòng lưu"
+		KEY_F6: lan(true)
+		KEY_F7: lan(false)
+		KEY_F8:
+			if s.phase=="solo":
+				if s.discovery.open(true,false,PORT+1,true)==OK:
+					note = "Tìm phòng • Nhập IP"
+				else:
+					note = "Không mở được UDP"
+		KEY_F9:
+			if s.phase in ["solo","idle"]:
+				var d = s.storage.load_world()
+				if d:
+					s.leave()
+					s.start_solo(me,d)
+		KEY_H:
+			if s.graceful_exit():
+				note = "Đang rời phiên"
+		KEY_1, KEY_2:
+			s.approve_branch(key-KEY_1)
+		KEY_Q: issue("side")
+
+func comparison():
+	if s.summaries.size()==2:
+		box(55,166,850,165,"422b3d")
+		text(76,195,"Hai lịch sử • Nhấn 1 hoặc 2 để giữ, bản kia sẽ được ghim")
+		for i in 2:
+			var v = s.summaries[i]
+			text(76,238+42*i,"%d. Ngày %d · %02d giờ · Quỹ %d · Tiến độ %d · r%d · %s"%[i+1,v.day,int(v.hour),v.fund,v.progress,v.revision,v.latest.left(10)])

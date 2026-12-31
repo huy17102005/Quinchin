@@ -58,7 +58,7 @@ static func valid(d) -> bool:
 
 func command(id, kind, extra := {}) -> Dictionary:
 	var seq = data.profiles[id].seq+1
-	var c = {"actor":id,"id":"%s-%s-%d"%[data.session,id,seq],"seq":seq,
+	var c = {"actor":id,"id":"%s-%s-%d-%d-%s"%[data.session,id,seq,data.revision,kind],"seq":seq,
 		"revision":data.revision,"session":data.session,"op":kind,"qty":1}
 	c.merge(extra,true)
 	return c
@@ -121,6 +121,10 @@ func advance(seconds: float) -> int:
 func morning(d,count):
 	d.day += count
 	d.processed += count
+	d.fund += d.shipment
+	d.shipment = 0
+	d.profiles.poppy.bag.ore += d.kiln
+	d.kiln = 0
 	for p in d.profiles.values():
 		p.sleep = false
 

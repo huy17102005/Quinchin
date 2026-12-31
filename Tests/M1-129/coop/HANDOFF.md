@@ -36,3 +36,5 @@ Seed 129. Mỗi lần chạy dựng Game tạm. Không dùng dữ liệu chơi t
 16 · Khôi phục từ RAM đã chốt hoặc bản bền. Runner dừng tiến trình do chính nó mở sau ghi tạm, nạp lại và thử gửi lại giao dịch đã lưu.
 
 17 · So sánh tip và tổ tiên, thử riêng cả hai lựa chọn trên hai slot. Ghim bản còn lại trước khi đổi.
+
+18 · Hai tiến trình qua hàng đợi tệp tạm. Đã sửa ID lệnh trùng sau khi mua thất bại. Hai vai so 32 trạng thái mỗi lượt, chuyển ngày một lần, kết toán và nạp lại. Chưa xác nhận ENet.

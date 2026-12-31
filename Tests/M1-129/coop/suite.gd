@@ -368,3 +368,11 @@ func test17():
 		a.free()
 		b.free()
 	return true
+
+func test18():
+	var a = State.new()
+	a.data.kiln=1
+	a.data.shipment=7
+	a.advance(3600)
+	assert(a.data.fund==37 and a.data.profiles.poppy.bag.ore==1 and a.data.processed==2)
+	return true

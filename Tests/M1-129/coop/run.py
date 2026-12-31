@@ -56,15 +56,56 @@ def stop_test():
         p.communicate(timeout=5)
     finish(launch(["-s","crash.gd","--","restart"],"restart"),"PASS restart")
 
+def pair(first, net=False):
+    mode = "enet" if net else "files"
+    port = 0
+    if net:
+        import socket
+        with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as sock:
+            sock.bind(("127.0.0.1",0))
+            port = sock.getsockname()[1]
+    key = mode + first
+    folder = game / key
+    folder.mkdir()
+    jobs = []
+    def start(role, who):
+        p = launch(["-s","pair.gd","--",role,key,mode,who,str(port)],key+role)
+        jobs.append(p)
+        return p
+    try:
+        h = start("host",first)
+        second = "fern" if first=="poppy" else "poppy"
+        g = start("guest",second)
+        if net:
+            end = time.monotonic()+15
+            while not (folder/"guest_joined").exists():
+                if time.monotonic()>end or h.poll() is not None or g.poll() is not None:
+                    raise RuntimeError("join failed")
+                time.sleep(.03)
+            finish(start("third",second),"PASS third",10)
+        finish(h,"PASS pair",30)
+        finish(g,"PASS pair",30)
+    finally:
+        for p in jobs:
+            if p.poll() is None:
+                p.kill()
+                print(p.communicate(timeout=5)[0][-1000:])
+
 def main():
     print(work,flush=True)
     args = sys.argv[1:]
-    if "--play" in args:
+    if "--enet" in args:
+        pair("poppy", True)
+        pair("fern", True)
+    elif "--play" in args:
         finish(launch(["--"]+[a for a in args if a!="--play"],gui=True),timeout=None)
     else:
         finish(launch(["-s","suite.gd","--"]+args),"PASS suite")
         if not args or "16" in args:
             stop_test()
+        if not args or "18" in args or "19" in args:
+            pair("poppy")
+            pair("fern")
 
 if __name__ == "__main__":
     main()
