@@ -1,0 +1,21 @@
+test_approval_gate (__main__.Guards.test_approval_gate) ... ok
+test_atomic_crash (__main__.Guards.test_atomic_crash) ... ok
+test_budget_denies_missing_expired_or_paid (__main__.Guards.test_budget_denies_missing_expired_or_paid) ... ok
+test_disabled_default (__main__.Guards.test_disabled_default) ... ok
+test_godot_headless_isolated (__main__.Guards.test_godot_headless_isolated) ... ok
+test_lease_and_resume (__main__.Guards.test_lease_and_resume) ... ok
+test_matrix (__main__.Guards.test_matrix) ... ok
+test_missing_runner_is_not_success (__main__.Guards.test_missing_runner_is_not_success) ... ok
+test_no_cross_stage_or_early_review (__main__.Guards.test_no_cross_stage_or_early_review) ... ok
+test_no_remotes_and_valid_git (__main__.Guards.test_no_remotes_and_valid_git) ... ok
+test_stopped_and_review_are_sticky (__main__.Guards.test_stopped_and_review_are_sticky) ... ok
+test_three_failures_no_infinite_retry (__main__.Guards.test_three_failures_no_infinite_retry) ... ok
+test_corrupt_state_fails_closed (__main__.Integration.test_corrupt_state_fails_closed) ... ok
+test_real_git_recovery_and_reopen (__main__.Integration.test_real_git_recovery_and_reopen) ... ok
+test_stop_on_incomplete_git_transaction (__main__.Integration.test_stop_on_incomplete_git_transaction) ... ok
+test_unrelated_changes_prevent_checkpoint (__main__.Integration.test_unrelated_changes_prevent_checkpoint) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 13.429s
+
+OK

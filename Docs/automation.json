@@ -1,0 +1,15 @@
+{
+  "mode": "B",
+  "enabled": false,
+  "billing_status": "unverified",
+  "extra_spend_vnd": 0,
+  "requires_verified_included_only": true,
+  "allow_api": false,
+  "allow_auto_topup": false,
+  "allow_paid_services": false,
+  "thread_mode": "existing_chat",
+  "default_timezone": "Asia/Ho_Chi_Minh",
+  "schedule": "BEGIN:VEVENT\nRRULE:FREQ=HOURLY;INTERVAL=3\nEND:VEVENT",
+  "goal": "Hoàn thành đúng mốc đã mở trong RESUME.json. Đọc AGENTS.md và chạy python Tools/qc.py status. Dừng nếu Huy yêu cầu, đến lúc duyệt hoặc không xác minh được chi phí. Không tự mở mốc, tự xác nhận phần cứng hay duyệt thay Huy.",
+  "prompt": "Chỉ trong dự án gamevochong, nếu Huy đã dừng, Goal còn chạy, quyền dùng trong gói chưa được xác minh hoặc không xem được trạng thái thì dừng. Đọc AGENTS.md. Chạy python Tools/qc.py probe. Chỉ tiếp tục khi trả về READY. Chạy claim, kiểm tra thay đổi và lệnh dang dở trước khi làm. Bám đúng mốc được phép. Không mua credit, không dùng API, tránh tác vụ lặp, chỉ báo khi có thay đổi đáng kể hoặc cần Huy duyệt."
+}
