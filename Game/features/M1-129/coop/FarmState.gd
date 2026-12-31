@@ -125,6 +125,9 @@ func morning(d,count):
 		p.sleep = false
 
 func special(d,p,c):
+	if c.op=="side":
+		d.family.progress += 1
+		return "ok"
 	if c.op=="gate":
 		if p.y!=4 or p.x!=(17 if p.area=="farm" else 0):
 			return "gate"
@@ -170,3 +173,31 @@ func rocks(area):
 	if area=="village":
 		return [Vector2i(1,6),Vector2i(8,8),Vector2i(13,7)]
 	return [Vector2i(2,2),Vector2i(5,6),Vector2i(10,3),Vector2i(13,5),Vector2i(14,5)]
+
+const BOTH := ["story","reunion","festival","boss","wedding"]
+var before_scene := {}
+
+func begin_scene(kind):
+	if kind not in BOTH or data.scene!="" or not data.profiles.values().all(func(p): return p.active and not p.sleep):
+		return false
+	before_scene = snapshot()
+	data.scene = kind
+	data.revision += 1
+	return true
+
+func disconnect_player(id):
+	if data.scene!="":
+		if before_scene:
+			data = before_scene.duplicate(true)
+		data.scene = ""
+		before_scene.clear()
+	var p = data.profiles[id]
+	p.active = false
+	p.sleep = false
+	p.area = "farm"
+	p.x = 3 if id=="poppy" else 4
+	p.y = 4
+	data.revision += 1
+	if data.profiles.values().any(func(v):return v.active) and data.profiles.values().all(func(v):return not v.active or v.sleep):
+		morning(data,1)
+		data.elapsed = 0.0

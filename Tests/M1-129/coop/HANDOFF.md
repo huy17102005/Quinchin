@@ -28,3 +28,5 @@ Seed 129. Mỗi lần chạy dựng Game tạm. Không dùng dữ liệu chơi t
 12 · Ghi tạm, đóng, kiểm tra rồi đổi con trỏ. Đã thử tệp cắt, mô phỏng hết chỗ, thiếu quyền và gián đoạn.
 
 13 · 16 lượt lưu, giữ 10 bản sao, ghim mốc riêng, quay lại bản cũ. Schema 1 nâng trên bản sao, từ chối schema mới.
+
+14 · Khách rời nghỉ ở nhà. Khôi phục trước cảnh, chặn 5 cờ hai người, vẫn làm nhiệm vụ phụ.

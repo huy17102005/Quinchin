@@ -114,6 +114,13 @@ func _process(_dt):
 			motion()
 
 func lost(id):
+	if authority and wire.remote==id:
+		core.disconnect_player(wire.guest)
+		wire.remote = 0
+		wire.guest = ""
+		barrier = -1
+		backlog.clear()
+		set_phase("hosting")
 	if wire.pending.get("sender")==id:
 		wire.pending.clear()
 

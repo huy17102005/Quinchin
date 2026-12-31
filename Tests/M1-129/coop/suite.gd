@@ -285,3 +285,20 @@ func test13():
 	assert(db.save(db.fetch("backups/"+db.backups()[1]),"choice"))
 	assert(db.load_world().day==13)
 	return true
+
+func test14():
+	var pair = linked()
+	var h = pair[0]
+	h.approve(true)
+	deliver(pair)
+	assert(h.core.begin_scene("boss"))
+	h.core.data.fund=99
+	h.lost(2)
+	assert(h.core.data.fund==30 and h.core.data.scene=="" and h.phase=="hosting")
+	for kind in State.BOTH:
+		assert(not h.core.begin_scene(kind))
+	assert(h.core.apply("fern",h.core.command("fern","move",{"dx":1}))=="identity")
+	assert(h.submit(h.core.command("poppy","side"))=="ok")
+	h.free()
+	pair[1].free()
+	return true
