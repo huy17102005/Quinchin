@@ -238,6 +238,7 @@ func extra(sender,m):
 
 func sync():
 	set_phase("syncing")
+	checkpoint()
 	barrier = core.data.revision
 	backlog.clear()
 	wire.send(wire.remote,{"type":"base","value":get_snapshot()})
@@ -294,6 +295,7 @@ func use_slot(slot: String):
 func request_save(reason: String) -> bool:
 	if not authority or storage==null:
 		return false
+	checkpoint()
 	return storage.save(core.snapshot(),reason)
 
 var transfer := ""
@@ -370,4 +372,58 @@ func recover() -> bool:
 	promote_player(true)
 	recovery_notice.emit("Khôi phục từ "+source+". Lệnh sau lần xác nhận có thể mất.")
 	snapshot_ready.emit(get_snapshot())
+	return true
+
+var candidates := []
+var summaries := []
+
+func checkpoint():
+	var d = core.data
+	var stamp = [d.session,d.revision,d.day,d.elapsed,d.branch,d.fund,d.family.progress]
+	var key = var_to_bytes(stamp).hex_encode().sha256_text()
+	if d.tip!=key:
+		d.history.append(d.tip)
+		d.tip = key
+
+func compare(other: Dictionary) -> String:
+	var here = core.data
+	if not State.valid(other) or here.world!=other.world or here.seed!=other.seed:
+		return "unrelated"
+	if here.tip==other.tip:
+		return "same"
+	if here.tip in other.history:
+		return "incoming"
+	if other.tip in here.history:
+		return "local"
+	for key in here.history:
+		if key in other.history:
+			return "fork"
+	return "unrelated"
+
+func offer_choice(other: Dictionary) -> String:
+	var kind = compare(other)
+	if kind in ["same","unrelated"]:
+		return kind
+	candidates = [get_snapshot(),other.duplicate(true)]
+	summaries.clear()
+	for d in candidates:
+		summaries.append({"day":d.day+1,"hour":d.elapsed/75,"fund":d.fund,
+			"progress":d.family.progress,"revision":d.revision,"latest":d.tip,"branch":d.branch})
+	branch_choice_required.emit(summaries.duplicate(true))
+	return kind
+
+func choose(index: int) -> bool:
+	if not authority or index not in [0,1] or candidates.size()!=2 or not storage:
+		return false
+	var key = "alternate_"+storage.unique()
+	if not storage.pin(key,candidates[1-index]):
+		return false
+	var chosen = candidates[index].duplicate(true)
+	chosen.session = core.data.session
+	if not storage.save(chosen,"choice"):
+		return false
+	core.data = chosen
+	candidates.clear()
+	summaries.clear()
+	recovery_notice.emit("Đã giữ bản kia tại milestones/"+key)
 	return true

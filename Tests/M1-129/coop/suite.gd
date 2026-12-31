@@ -344,3 +344,27 @@ func test16():
 	h.free()
 	g.free()
 	return true
+
+func test17():
+	for index in [0,1]:
+		var a = Session.new()
+		var b = Session.new()
+		a.start_solo("poppy",{})
+		a.use_slot("branch%d"%index)
+		a.checkpoint()
+		b.start_solo("fern",a.get_snapshot())
+		assert(a.compare(b.core.data)=="same")
+		b.core.data.branch="B"
+		b.submit(b.core.command("fern","side"))
+		b.checkpoint()
+		assert(a.compare(b.core.data)=="incoming")
+		a.core.data.branch="A"
+		a.submit(a.core.command("poppy","move",{"dx":1}))
+		a.checkpoint()
+		assert(a.offer_choice(b.core.data)=="fork")
+		assert(a.choose(index) and a.core.data.family.progress==index)
+		var pins = DirAccess.get_files_at(a.storage.base+"milestones")
+		assert(a.storage.fetch("milestones/"+pins[0]).family.progress==1-index)
+		a.free()
+		b.free()
+	return true
