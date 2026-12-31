@@ -1,4 +1,6 @@
-# Quinchin · Capy mini cho Acc 1
+# Quinchin · Chupachup và các bé Capy
+
+**[Chupachup · số 9](Chupachup/README.md)** · [Tải ZIP Godot 4.8](Chupachup/Chupachup-Godot-4.8.zip) · [Cách tích hợp](Chupachup/Kit/README.md)
 
 **[Mở bộ Capy C2 và Capy Móc Khóa](Mini/README.md)** · [Tải ZIP Godot 4.8](Mini/CapyMini-Godot-4.8.zip) · [Cách tích hợp](Mini/Kit/README.md)
 
