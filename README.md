@@ -1,4 +1,6 @@
-# Quinchin · Dưa Hấu, Cóc, Chupachup và các bé Capy
+# Quinchin · Dudu, Dưa Hấu, Cóc, Chupachup và các bé Capy
+
+**[Dudu · số 7](Dudu/README.md)** · [Tải ZIP Godot 4.8](Dudu/Dudu-Godot-4.8.zip) · [Cách tích hợp](Dudu/Kit/README.md)
 
 **[Dưa Hấu · số 1](DuaHau/README.md)** · [Tải ZIP Godot 4.8](DuaHau/DuaHau-Godot-4.8.zip) · [Cách tích hợp](DuaHau/Kit/README.md)
 
