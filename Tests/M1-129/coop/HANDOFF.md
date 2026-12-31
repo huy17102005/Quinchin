@@ -30,3 +30,5 @@ Seed 129. Mỗi lần chạy dựng Game tạm. Không dùng dữ liệu chơi t
 13 · 16 lượt lưu, giữ 10 bản sao, ghim mốc riêng, quay lại bản cũ. Schema 1 nâng trên bản sao, từ chối schema mới.
 
 14 · Khách rời nghỉ ở nhà. Khôi phục trước cảnh, chặn 5 cờ hai người, vẫn làm nhiệm vụ phụ.
+
+15 · Chặng C · Hai chiều chuyển chủ, chặn lệnh khi đang bàn giao, cắt tại từng bước bằng hàng đợi thử. Khi bất định tách nhánh. Tiếp theo phục hồi mất chủ.

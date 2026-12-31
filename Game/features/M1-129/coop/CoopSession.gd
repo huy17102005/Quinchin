@@ -94,6 +94,13 @@ func approve(yes: bool):
 		wire.send(id,{"type":"deny","reason":"declined"})
 
 func leave():
+	timeout = 0.0
+	transfer = ""
+	barrier = -1
+	backlog.clear()
+	targets.clear()
+	smooth.clear()
+	seen = -1
 	wire.close()
 	authority = false
 	confirmed.clear()
@@ -104,6 +111,10 @@ func _exit_tree():
 
 func _process(_dt):
 	wire.pump()
+	if timeout>0:
+		timeout -= _dt
+		if timeout<=0:
+			interrupted()
 	if authority and automatic and phase in ["solo","hosting","playing"]:
 		var elapsed = core.clock.call() if core.clock.is_valid() else _dt
 		if core.advance(elapsed):
@@ -114,6 +125,9 @@ func _process(_dt):
 			motion()
 
 func lost(id):
+	if phase in ["offering","waiting","released"] and (id==1 or id==wire.remote):
+		interrupted()
+		return
 	if authority and wire.remote==id:
 		core.disconnect_player(wire.guest)
 		wire.remote = 0
@@ -162,6 +176,11 @@ func execute(actor, c) -> String:
 	return result
 
 func handle(sender,m):
+	if m.type in ["offer","accept","release","taken"]:
+		transfer_message(sender,m)
+		return
+	if phase in ["offering","released","waiting","idle"]:
+		return
 	if authority:
 		if not wire.remote or sender!=wire.remote:
 			return
@@ -273,3 +292,62 @@ func request_save(reason: String) -> bool:
 	if not authority or storage==null:
 		return false
 	return storage.save(core.snapshot(),reason)
+
+var transfer := ""
+var timeout := 0.0
+
+func request_handoff() -> bool:
+	if not authority or phase!="playing" or not wire.remote or core.data.scene!="":
+		return false
+	if storage and not request_save("handoff"):
+		return false
+	transfer = core.data.session+"-"+str(core.data.revision)
+	timeout = 5.0
+	set_phase("offering")
+	wire.send(wire.remote,{"type":"offer","token":transfer,"value":get_snapshot()})
+	return true
+
+func transfer_message(sender,m):
+	if not authority and sender==1 and m.type=="offer" and phase=="playing":
+		if not State.valid(m.get("value")) or m.value.session!=core.data.session:
+			return
+		confirmed = m.value.duplicate(true)
+		transfer = m.token
+		timeout = 5.0
+		set_phase("waiting")
+		wire.send(1,{"type":"accept","token":transfer})
+	elif transfer!="" and m.get("token")==transfer:
+		if phase=="offering" and m.type=="accept" and sender==wire.remote:
+			authority = false
+			set_phase("released")
+			wire.send(sender,{"type":"release","token":transfer})
+		elif phase=="waiting" and m.type=="release" and sender==1:
+			core.data = confirmed.duplicate(true)
+			wire.send(1,{"type":"taken","token":transfer})
+			promote_player(false)
+		elif phase=="released" and m.type=="taken" and sender==wire.remote:
+			leave()
+
+func promote_player(fork: bool):
+	var old = core.data.session
+	core.disconnect_player("poppy" if me=="fern" else "fern")
+	core.data.session = me+"-"+str(OS.get_process_id())+"-"+str(Time.get_ticks_usec())
+	if fork:
+		core.data.branch = old+"-fork-"+core.data.session
+		recovery_notice.emit("Không rõ trạng thái máy kia. Tiếp tục trên nhánh riêng.")
+	authority = true
+	wire.owner = me
+	wire.remote = 0
+	transfer = ""
+	timeout = 0.0
+	set_phase("solo")
+
+func interrupted():
+	if phase=="released":
+		recovery_notice.emit("Đã nhả quyền. Chưa nhận được xác nhận.")
+		leave()
+	elif phase in ["waiting","offering"]:
+		if phase=="waiting":
+			core.data = confirmed.duplicate(true)
+		wire.close()
+		promote_player(true)

@@ -302,3 +302,25 @@ func test14():
 	h.free()
 	pair[1].free()
 	return true
+
+func test15():
+	for id in State.IDS:
+		for cut in range(5):
+			var pair = linked(id)
+			var h = pair[0]
+			var g = pair[1]
+			h.approve(true)
+			deliver(pair)
+			assert(h.request_handoff() and h.submit({})=="inactive")
+			deliver(pair,cut)
+			assert(not (h.authority and g.authority))
+			if cut==4:
+				assert(g.authority and h.phase=="idle" and g.phase=="solo")
+			else:
+				h.interrupted()
+				g.interrupted()
+				if h.authority and g.authority:
+					assert(h.core.data.branch!=g.core.data.branch)
+			h.free()
+			g.free()
+	return true
