@@ -104,6 +104,14 @@ func _exit_tree():
 
 func _process(_dt):
 	wire.pump()
+	if authority and automatic and phase in ["solo","hosting","playing"]:
+		var elapsed = core.clock.call() if core.clock.is_valid() else _dt
+		if core.advance(elapsed):
+			publish()
+		accumulator += _dt
+		if accumulator>=0.1:
+			accumulator = 0.0
+			motion()
 
 func lost(id):
 	if wire.pending.get("sender")==id:
@@ -128,6 +136,7 @@ func submit(command: Dictionary) -> String:
 	if phase not in ["playing","hosting","solo","syncing"] or (not authority and phase!="playing"):
 		return "inactive"
 	if not authority:
+		predict(command)
 		wire.send(1,{"type":"cmd","value":command})
 		return "queued"
 	return execute(me,command)
@@ -177,6 +186,7 @@ func handle(sender,m):
 						set_phase("syncing")
 						wire.send(1,{"type":"resync"})
 						return
+				targets.clear()
 				core.data = d.duplicate(true)
 				confirmed = get_snapshot()
 				snapshot_ready.emit(get_snapshot())
@@ -191,11 +201,56 @@ func handle(sender,m):
 			_:
 				extra(sender,m)
 
-func extra(_sender,_m):
-	pass
+func extra(sender,m):
+	if m.type=="motion":
+		accept_motion(sender,m)
 
 func sync():
 	set_phase("syncing")
 	barrier = core.data.revision
 	backlog.clear()
 	wire.send(wire.remote,{"type":"base","value":get_snapshot()})
+
+var targets := {}
+var smooth := {}
+var serial := 0
+var seen := -1
+
+func motion():
+	serial += 1
+	var points := {}
+	for id in State.IDS:
+		var p = core.data.profiles[id]
+		points[id] = Vector2(p.x,p.y)
+	if wire.remote:
+		wire.send(wire.remote,{"type":"motion","session":core.data.session,
+			"rev":core.data.revision,"seq":serial,"points":points,"elapsed":core.data.elapsed},true)
+
+func accept_motion(sender,m):
+	if authority or sender!=1 or m.get("session")!=core.data.session or not State.number(m.get("seq")) or m.seq<=seen:
+		return
+	if m.get("rev")!=core.data.revision or not m.get("points") is Dictionary:
+		return
+	for id in State.IDS:
+		if not m.points.get(id) is Vector2 or not m.points[id].is_finite():
+			return
+	seen = m.seq
+	targets = m.points.duplicate()
+	if m.get("elapsed") is float and m.elapsed>=0 and m.elapsed<1800:
+		core.data.elapsed = m.elapsed
+
+func position_of(id,dt):
+	var p = core.data.profiles[id]
+	var actual = Vector2(p.x,p.y)
+	var target = actual if authority else targets.get(id,actual)
+	var prev = smooth.get(id,actual)
+	smooth[id] = prev.lerp(target,1.0-exp(-16*dt)) if prev.distance_to(target)<3 else target
+	return smooth[id]
+
+func predict(c):
+	if c.get("op")=="move":
+		var trial = State.new()
+		trial.data = get_snapshot()
+		if trial.apply(me,c)=="ok":
+			var p = trial.data.profiles[me]
+			smooth[me] = Vector2(p.x,p.y)

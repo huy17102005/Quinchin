@@ -194,3 +194,29 @@ func deliver(pair, limit=60):
 			break
 		var packet = q.pop_front()
 		packet[0].receive(packet[1],packet[2])
+
+func test9():
+	var pair = linked()
+	var h = pair[0]
+	var g = pair[1]
+	h.approve(true)
+	deliver(pair)
+	var original = g.get_snapshot()
+	g.submit(g.core.command("fern","move",{"dx":1}))
+	assert(g.smooth.fern.x==4 and g.core.data==original)
+	deliver(pair)
+	h.motion()
+	h.motion()
+	h.motion()
+	var q = pair[2]
+	q.reverse()
+	q.pop_back()
+	q.append(q[0])
+	deliver(pair)
+	assert(g.seen==3)
+	g.smooth.poppy = Vector2(2,4)
+	var x = g.position_of("poppy",0.02).x
+	assert(x>2 and x<3 and h.core.data==g.core.data)
+	h.free()
+	g.free()
+	return true

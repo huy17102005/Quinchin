@@ -18,3 +18,5 @@ Seed 129. Mỗi lần chạy dựng Game tạm. Không dùng dữ liệu chơi t
 07 · Tìm phòng UDP chỉ khi chủ động. Mô phỏng mất thông báo, loại trùng và hết hạn sau 3,5 giây.
 
 08 · Đồng bộ R, ACK, xếp thay đổi, thiếu revision thì lấy lại ảnh. Đã so toàn bộ hai bản sau khi bỏ một gói.
+
+09 · Kênh tin cậy cho trạng thái, không tin cậy có thứ tự cho vị trí. Thử xếp hàng trễ, trùng, đảo và mất gói. Chỉ dự đoán vị trí.
