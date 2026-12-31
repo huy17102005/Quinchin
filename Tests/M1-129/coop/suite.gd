@@ -249,3 +249,20 @@ func test11():
 	a.free()
 	b.free()
 	return true
+
+func test12():
+	var db = Session.Saves.new("failures")
+	var a = State.new()
+	assert(db.save(a.data,"manual"))
+	a.data.fund=9
+	for step in ["no_space","permission","staged","verified","pointer"]:
+		db.fail=step
+		assert(not db.save(a.data,"manual"))
+		assert(Session.Saves.new("failures").load_world().fund==30)
+	db.fail=""
+	assert(db.save(a.data,"exit"))
+	var f = FileAccess.open(db.base+"worlds/"+db.fetch("worlds/current"),FileAccess.WRITE)
+	f.store_8(2)
+	f.close()
+	assert(db.load_world().fund==30)
+	return true

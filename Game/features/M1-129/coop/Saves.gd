@@ -37,11 +37,44 @@ func write(path, value):
 	f.close()
 	return ok and fetch(path)==value
 
+
+func unique() -> String:
+	return "%d_%d_%d"%[int(Time.get_unix_time_from_system()*1000000),OS.get_process_id(),Time.get_ticks_usec()]
+
+func replace(tmp,path):
+	return DirAccess.rename_absolute(base+tmp,base+path)==OK
+
+func promote(path,value):
+	var tmp = path+".tmp"+unique()
+	return write(tmp,value) and replace(tmp,path)
+
 func load_world() -> Dictionary:
-	var v = fetch("worlds/current")
-	return v if State.valid(v) else {}
+	for name in ["current","previous"]:
+		var ref = fetch("worlds/"+name)
+		if ref is String and ref.is_valid_identifier():
+			var d = fetch("worlds/"+ref)
+			if State.valid(d):
+				return d
+	return {}
 
 func save(d,reason):
+	error = ""
 	if base.is_empty() or not reason in allowed or not State.valid(d):
 		return false
-	return write("worlds/current",d)
+	var id = "g"+unique()
+	var path = "worlds/"+id
+	var tmp = path+".tmp"
+	if fail in ["no_space","permission"] or not write(tmp,d) or fail=="staged":
+		return false
+	if not State.valid(fetch(tmp)) or not replace(tmp,path) or fail=="verified":
+		return false
+	var old = fetch("worlds/current")
+	if old is String and old.is_valid_identifier() and State.valid(fetch("worlds/"+old)):
+		if not promote("worlds/previous",old):
+			return false
+	for key in State.IDS:
+		if not promote("profiles/"+key+"_"+id,d.profiles[key]) or not promote("settings/"+key+"_"+id,d.profiles[key].settings):
+			return false
+	if fail=="pointer" or not promote("worlds/current",id):
+		return false
+	return true
