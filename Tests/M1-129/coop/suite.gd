@@ -34,3 +34,18 @@ func test1():
 	for id in ["first","second"]:
 		assert(DirAccess.make_dir_recursive_absolute("user://coop-lab/"+id) == OK)
 	return true
+
+func test2():
+	var a = State.new()
+	var b = State.new()
+	for dx in [1,-1,1]:
+		var c = a.command("poppy","move",{"dx":dx})
+		assert(a.apply("poppy",c)=="ok" and b.apply("poppy",c)=="ok")
+	assert(a.snapshot()==b.snapshot())
+	for v in [null,-2,"1",3.2,{},99999]:
+		var bad = a.snapshot()
+		bad.profiles.fern.x = v
+		assert(not State.valid(bad))
+		assert(a.apply("poppy",a.command("poppy","move",{"dx":v}))!="ok")
+		assert(a.data==b.data)
+	return true

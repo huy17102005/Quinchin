@@ -4,3 +4,5 @@
 Chạy python3 Tests/M1-129/coop/run.py [số phần] với GODOT trỏ tới Godot 4.8.
 Seed 129. Mỗi lần chạy dựng Game tạm. Không dùng dữ liệu chơi thật.
 01 · Nạp Farm.tscn, tách hai túi, thiết lập, bản sao và thư mục thử. Tiếp theo kiểm lệnh.
+
+02 · Lệnh theo actor, session, seq và revision. Phát lại chuỗi, sai kiểu và vượt biên.

@@ -20,3 +20,84 @@ func _init(seed_value := 129):
 
 func snapshot() -> Dictionary:
 	return data.duplicate(true)
+
+static func number(v) -> bool:
+	return v is int and v>=0 and v<=2147483647
+
+static func valid(d) -> bool:
+	if not d is Dictionary or d.get("schema") != SCHEMA or d.get("protocol") != PROTOCOL:
+		return false
+	for k in ["world","branch","session","tip"]:
+		if not d.get(k) is String or d[k].is_empty():
+			return false
+	for k in ["day","fund","stock","chest","revision","kiln","shipment","processed","seed"]:
+		if not number(d.get(k)):
+			return false
+	for k in ["orders","records","profiles","family"]:
+		if not d.get(k) is Dictionary:
+			return false
+	if not number(d.family.get("progress")) or not d.get("history") is Array or not d.get("scene") is String:
+		return false
+	if not d.get("elapsed") is float or not is_finite(d.elapsed) or d.elapsed<0 or d.elapsed>=1800:
+		return false
+	if d.profiles.size()!=2:
+		return false
+	for id in IDS:
+		var p = d.profiles.get(id)
+		if not p is Dictionary or p.get("id")!=id or not p.get("area") in ["farm","village"]:
+			return false
+		if not p.get("bag") is Dictionary or not p.get("settings") is Dictionary:
+			return false
+		if not number(p.bag.get("seed")) or not number(p.bag.get("ore")) or not number(p.get("seq")):
+			return false
+		if not number(p.get("x")) or not number(p.get("y")) or p.x>17 or p.y>9:
+			return false
+		if not p.get("active") is bool or not p.get("sleep") is bool:
+			return false
+	return true
+
+func command(id, kind, extra := {}) -> Dictionary:
+	var seq = data.profiles[id].seq+1
+	var c = {"actor":id,"id":"%s-%s-%d"%[data.session,id,seq],"seq":seq,
+		"revision":data.revision,"session":data.session,"op":kind,"qty":1}
+	c.merge(extra,true)
+	return c
+
+func apply(id, c) -> String:
+	if not c is Dictionary or not id in IDS or c.get("actor")!=id:
+		return "actor"
+	var p = data.profiles[id]
+	if not p.active or not c.get("id") is String or c.id.is_empty() or c.id.length()>160:
+		return "identity"
+	if data.orders.has(c.id):
+		return "duplicate"
+	if c.get("session")!=data.session or not number(c.get("revision")) or c.revision!=data.revision:
+		return "stale"
+	if not number(c.get("seq")) or c.seq!=p.seq+1 or not c.get("op") is String:
+		return "sequence"
+	if not number(c.get("qty")) or c.qty!=1 or (p.sleep and c.op!="wake") or data.scene!="":
+		return "blocked"
+	var next = snapshot()
+	var error = edit(next,next.profiles[id],c)
+	if error!="ok":
+		return error
+	next.profiles[id].seq += 1
+	next.revision += 1
+	if not valid(next):
+		return "invalid"
+	data = next
+	return "ok"
+
+func edit(d, p, c) -> String:
+	if c.op=="move":
+		var dx = c.get("dx",0)
+		var dy = c.get("dy",0)
+		if not dx is int or not dy is int or dx not in [-1,0,1] or dy not in [-1,0,1] or abs(dx)+abs(dy)!=1:
+			return "step"
+		p.x += dx
+		p.y += dy
+		return "ok"
+	return special(d,p,c)
+
+func special(_d,_p,_c) -> String:
+	return "unknown"
