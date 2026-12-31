@@ -8,3 +8,5 @@ Seed 129. Mỗi lần chạy dựng Game tạm. Không dùng dữ liệu chơi t
 02 · Lệnh theo actor, session, seq và revision. Phát lại chuỗi, sai kiểu và vượt biên.
 
 03 · Ngày 1.800 giây, ba nhịp khung, bước dài, đổi mùa và năm.
+
+04 · Ngủ và thức độc lập, ngủ sát cuối Đông, cảnh chung dừng giờ.

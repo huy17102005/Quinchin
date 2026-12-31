@@ -99,9 +99,6 @@ func edit(d, p, c) -> String:
 		return "ok"
 	return special(d,p,c)
 
-func special(_d,_p,_c) -> String:
-	return "unknown"
-
 func label() -> String:
 	var d = data.day
 	return "Ngày %d – Mùa %s – Năm %d"%[1+d%30,["Xuân","Hạ","Thu","Đông"][int(d/30)%4],1+int(d/120)]
@@ -124,3 +121,20 @@ func morning(d,count):
 	d.processed += count
 	for p in d.profiles.values():
 		p.sleep = false
+
+func special(d,p,c):
+	if c.op=="wake":
+		p.sleep = false
+		return "ok"
+	if c.op=="sleep":
+		if p.area!="farm" or p.y!=4 or p.x not in [3,4]:
+			return "bed"
+		p.sleep = true
+		if d.profiles.values().all(func(other):return other.sleep or not other.active):
+			d.elapsed = 0.0
+			morning(d,1)
+		return "ok"
+	return trade(d,p,c)
+
+func trade(_d,_p,_c):
+	return "unknown"

@@ -65,3 +65,21 @@ func test3():
 	a.advance(90)
 	assert(a.label()=="Ngày 1 – Mùa Xuân – Năm 2")
 	return true
+
+func test4():
+	var a = State.new()
+	a.data.day = 119
+	a.data.elapsed = 1799.5
+	for op in ["sleep","wake","sleep"]:
+		assert(a.apply("fern",a.command("fern",op))=="ok")
+	a.advance(0.1)
+	assert(a.data.day==119 and a.data.elapsed>1799.5)
+	assert(a.apply("poppy",a.command("poppy","sleep"))=="ok")
+	assert(a.data.day==120 and a.data.processed==1)
+	a.data.scene = "shared"
+	a.advance(1800)
+	assert(a.data.day==120)
+	a.data.scene = ""
+	a.advance(1800)
+	assert(a.data.day==121)
+	return true
