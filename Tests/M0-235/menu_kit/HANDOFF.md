@@ -18,3 +18,13 @@ Menu không tác động dữ liệu, mạng hay tiến trình.
 Gắn cuối cây UI phủ toàn màn hình. ask(câu_hỏi, nút_đồng_ý, nút_gốc)
 đặt focus vào Quay lại. resolved(bool) chỉ phát một lần. ui_cancel trả false.
 Truyền nút gốc nếu mở từ chuột để trả focus chính xác.
+
+## 4 · DisplayPanel.tscn
+
+configure(state) nhận resolutions (Array các Vector2i), resolution, mode
+(0 cửa sổ, 1 không viền, 2 toàn màn hình), ui_scale (75/100/125/150/200),
+integer_scale, large_ui và timeout (giây, mặc định 12). Danh sách trống
+khóa hàng tương ứng và không gửi khóa resolution. Dùng trái/phải hoặc nhấn
+để chuyển giá trị. Giữ chỉ duyệt xem trước, Áp dụng mới xác nhận.
+Các signal gồm preview_requested(values), apply_requested(values),
+cancelled và lock_changed(bool). Chủ cảnh nhận lại bản cũ khi hết giờ.
