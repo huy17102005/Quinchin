@@ -101,3 +101,26 @@ func edit(d, p, c) -> String:
 
 func special(_d,_p,_c) -> String:
 	return "unknown"
+
+func label() -> String:
+	var d = data.day
+	return "Ngày %d – Mùa %s – Năm %d"%[1+d%30,["Xuân","Hạ","Thu","Đông"][int(d/30)%4],1+int(d/120)]
+
+func advance(seconds: float) -> int:
+	if data.scene!="" or seconds<0 or not is_finite(seconds*speed) or speed<=0:
+		return 0
+	var total: float = data.elapsed + seconds*speed
+	if total>1800.0*(2147483647-data.day):
+		return 0
+	var count := floori((total+0.0000001)/1800.0)
+	data.elapsed = maxf(0,total-count*1800.0)
+	if count:
+		morning(data,count)
+		data.revision += 1
+	return count
+
+func morning(d,count):
+	d.day += count
+	d.processed += count
+	for p in d.profiles.values():
+		p.sleep = false

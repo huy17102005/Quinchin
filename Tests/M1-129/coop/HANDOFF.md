@@ -6,3 +6,5 @@ Seed 129. Mỗi lần chạy dựng Game tạm. Không dùng dữ liệu chơi t
 01 · Nạp Farm.tscn, tách hai túi, thiết lập, bản sao và thư mục thử. Tiếp theo kiểm lệnh.
 
 02 · Lệnh theo actor, session, seq và revision. Phát lại chuỗi, sai kiểu và vượt biên.
+
+03 · Ngày 1.800 giây, ba nhịp khung, bước dài, đổi mùa và năm.

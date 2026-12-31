@@ -49,3 +49,19 @@ func test2():
 		assert(a.apply("poppy",a.command("poppy","move",{"dx":v}))!="ok")
 		assert(a.data==b.data)
 	return true
+
+func test3():
+	var a = State.new()
+	for fps in [30,60,144]:
+		a = State.new()
+		a.speed = 1800.0
+		for i in fps:
+			a.advance(1.0/fps)
+		assert(a.data.day==1)
+	a.advance(10)
+	assert(a.label()=="Ngày 12 – Mùa Xuân – Năm 1")
+	a.advance(19)
+	assert("Hạ" in a.label())
+	a.advance(90)
+	assert(a.label()=="Ngày 1 – Mùa Xuân – Năm 2")
+	return true
