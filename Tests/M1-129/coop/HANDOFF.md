@@ -56,6 +56,23 @@ này chỉ áp dụng cho bản thử và dữ liệu mẫu. Chi tiết điểm 
 | T04 | Kiểm tra chuyển quyền hai chiều và rớt ở từng bước qua hàng đợi RAM. Kiểm tra 100 vòng ghép/rời bằng adapter RAM, node trước/sau 1/1, socket mở 0. Chọn từng nhánh và giữ bản khác | Chưa cắt LAN thật. Đã bổ sung 4 ca dừng chủ giữa giao dịch qua tệp |
 | T05 | Runner dừng tiến trình con trước khi đổi con trỏ, tiến trình mới đọc lại và không cấp trùng. Tệp cắt, 16 lần lưu, 10 dự phòng, mốc ghim. Mô phỏng lỗi quyền và hết chỗ | Chưa thử mất điện, nâng bản Windows portable hoặc đầy ổ đĩa thật |
 
+### Khôi phục thủ công · phần 13 và T05
+
+Nhấn F10 khi chơi riêng để xem bản dự phòng và mốc ghim. Dùng ↑ hoặc ↓
+để chọn. Nhấn Enter hai lần để xác nhận, Esc để hủy. Đổi lựa chọn sẽ
+hủy lần xác nhận đầu. Đồng hồ vẫn chạy. Sau khi khôi phục, mở F10 và
+chọn mốc Hoàn tác để trở lại cả tiến độ chưa lưu. Mỗi lượt chạy --play
+dùng thư mục tạm riêng, không tự nạp dữ liệu từ lượt chạy trước.
+
+Chạy bài 13. Hai tiến trình Godot liên tiếp dùng cùng slot thử. Tiến trình
+đầu thử hủy, chặn phím chơi và khôi phục từ ngày 2 về ngày 1. Tiến trình
+sau nạp lại, chọn mốc hoàn tác và lấy lại cả bước nhiệm vụ chưa lưu của
+ngày 2. Kiểm tra thông báo PASS restore preview và PASS undo after restart.
+Bài lõi kiểm tra sai thế giới, sai đường dẫn, bản bị thay sau khi xem,
+lỗi ghi con trỏ, định dạng mới và chặn khôi phục khi đang ghép phòng.
+Đã sửa vòng xoay để tệp hỏng hoặc schema mới không chiếm chỗ của bản tốt.
+Cần xem lại hiển thị, phím và kích thước chữ ở cửa sổ thật.
+
 ### Kiểm tra bổ sung cho phần 16 và 17
 
 Ở phần 16, chạy riêng bằng --failover hoặc cùng bài 16. Lần lượt để
@@ -96,6 +113,7 @@ python3 bằng py -3. Dùng bản console để thu nhật ký.
 
 ```sh
 python3 Tests/M1-129/coop/run.py
+python3 Tests/M1-129/coop/run.py 13
 python3 Tests/M1-129/coop/run.py 16
 python3 Tests/M1-129/coop/run.py --failover
 python3 Tests/M1-129/coop/run.py --pack

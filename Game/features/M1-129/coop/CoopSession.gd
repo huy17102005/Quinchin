@@ -416,7 +416,9 @@ var candidates := []
 var summaries := []
 
 func checkpoint():
-	var d = core.data
+	stamp_snapshot(core.data)
+
+func stamp_snapshot(d: Dictionary):
 	var stamp = d.duplicate(true)
 	stamp.erase("history")
 	stamp.erase("tip")
@@ -492,4 +494,45 @@ func graceful_exit():
 	if authority and storage and not request_save("exit"):
 		return false
 	leave()
+	return true
+
+func can_restore() -> bool:
+	return authority and phase=="solo" and storage!=null and not storage.base.is_empty() \
+		and core.data.scene=="" and candidates.is_empty()
+
+func restore_points() -> Array:
+	if not can_restore():
+		return []
+	return storage.restore_points(core.data.world,core.data.seed)
+
+func restore_point(point: Dictionary) -> bool:
+	if not can_restore() or storage.has_newer_slot():
+		return false
+	for key in ["folder","name","digest"]:
+		if not point.get(key) is String:
+			return false
+	var target = storage.restore_source(point.folder,point.name,point.digest)
+	if not target or target.world!=core.data.world or target.seed!=core.data.seed or target.scene!="":
+		return false
+	# Prepare both snapshots off-line. The session only switches after a durable save.
+	var prior = get_snapshot()
+	stamp_snapshot(prior)
+	var key = "undo_"+storage.unique()
+	if not storage.pin(key,prior):
+		return false
+	target.session = me+"-"+storage.unique()
+	target.branch = "restore-"+target.session
+	for id in State.IDS:
+		target.profiles[id].active = id==me
+	stamp_snapshot(target)
+	if not storage.save(target,"choice"):
+		recovery_notice.emit("Chưa thể khôi phục. Vẫn giữ phiên hiện tại.")
+		return false
+	core.data = target
+	core.before_scene.clear()
+	targets.clear()
+	smooth.clear()
+	confirmed.clear()
+	snapshot_ready.emit(get_snapshot())
+	recovery_notice.emit("Đã khôi phục và ghim tiến độ trước đó.")
 	return true

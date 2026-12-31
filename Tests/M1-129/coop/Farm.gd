@@ -44,6 +44,9 @@ func issue(op, args={}):
 func _unhandled_key_input(event):
 	if not event.pressed or event.echo:
 		return
+	if not points.is_empty():
+		restore_key(event.keycode)
+		return
 	tools(event.keycode)
 	match event.keycode:
 		KEY_Y: s.approve(true)
@@ -71,7 +74,7 @@ func _process(dt):
 			note = "Phòng " + str(rooms.keys()) + " • Nhập IP rồi F7"
 	cooldown -= dt
 	var dir = Input.get_vector("ui_left","ui_right","ui_up","ui_down")
-	if not address.has_focus() and cooldown<=0 and dir.length()>0.4 and s.phase in ["playing","hosting","solo"]:
+	if points.is_empty() and not address.has_focus() and cooldown<=0 and dir.length()>0.4 and s.phase in ["playing","hosting","solo"]:
 		var horizontal = abs(dir.x)>abs(dir.y)
 		issue("move",{"dx":int(sign(dir.x)) if horizontal else 0,"dy":0 if horizontal else int(sign(dir.y))})
 		cooldown = 0.14
@@ -152,8 +155,10 @@ func _draw():
 		if other.sleep:
 			text(x,v.y-7,"Zzz")
 	text(22,487,"Mũi tên di chuyển • E tại giường, quầy, rương hoặc cổng • E thức dậy • V xem bạn khi ngủ")
-	text(22,517,"F5 lưu • F6 mở • F7 vào • F8 tìm • F9 nạp • H rời • Q việc phụ • Y/N ghép cặp")
+	text(22,517,"F5 lưu • F6 mở • F7 vào • F8 tìm • F9 nạp • F10 khôi phục • H rời • Q việc phụ • Y/N ghép")
 	comparison()
+	if not points.is_empty():
+		draw_recovery()
 
 var address := LineEdit.new()
 var rooms := {}
@@ -206,6 +211,20 @@ func tools(key):
 					note = "Tìm phòng • Nhập IP"
 				else:
 					note = "Không mở được UDP"
+		KEY_F10:
+			points = s.restore_points()
+			cursor = 0
+			armed = false
+			if not s.can_restore():
+				note = "Chỉ khôi phục khi chơi riêng ngoài cảnh chung."
+			elif s.storage.has_newer_slot():
+				note = "Bản lưu cần phiên bản game mới hơn."
+			elif points.is_empty():
+				note = "Chưa có mốc hoặc bản dự phòng hợp lệ."
+			else:
+				note = "Chọn bản để xem trước"
+				address.release_focus()
+				address.hide()
 		KEY_F9:
 			if s.phase in ["solo","idle"]:
 				var d = s.storage.load_world()
@@ -235,3 +254,52 @@ func _notification(what):
 		elif not s.graceful_exit():
 			waiting_exit = false
 			note = "Chưa thoát được, kiểm tra lưu hoặc bàn giao."
+
+var points := []
+var cursor := 0
+var armed := false
+
+func restore_key(key):
+	match key:
+		KEY_ESCAPE, KEY_F10:
+			note = "Đã hủy khôi phục"
+		KEY_UP, KEY_DOWN:
+			cursor = posmod(cursor+(1 if key==KEY_DOWN else -1),points.size())
+			armed = false
+			return
+		KEY_ENTER, KEY_KP_ENTER:
+			if not armed:
+				armed = true
+				return
+			if not s.restore_point(points[cursor]):
+				note = "Không thể khôi phục. Vẫn giữ phiên hiện tại."
+			else:
+				spectator = false
+				pending_id = ""
+				note = "Đã khôi phục • F10 để xem mốc hoàn tác"
+		_:
+			return
+	points.clear()
+	armed = false
+	address.show()
+
+func draw_recovery():
+	box(110,107,740,315,"2c2031")
+	box(113,110,734,309,"e3b66b")
+	box(116,113,728,303,"422b3d")
+	text(143,150,"Khôi phục tiến độ",25)
+	text(673,148,"%d / %d"%[cursor+1,points.size()])
+	var point = points[cursor]
+	var kind = "Dự phòng"
+	if point.folder=="milestones":
+		kind = "Hoàn tác" if point.name.begins_with("undo_") else "Mốc ghim"
+	text(144,187,"%s   •   Ngày %d   •   %02d:%02d   •   r%d"%[kind,point.day,int(point.minutes/60),point.minutes%60,point.revision])
+	text(144,220,"Quỹ %d đồng     •     Tiến độ %d     •     Mã %s"%[point.fund,point.progress,point.digest.left(8)])
+	box(144,243,665,2,"9a6c56")
+	var d = s.core.data
+	text(144,277,"Đang chơi     Ngày %d   •   Quỹ %d đồng   •   Tiến độ %d"%[d.day+1,d.fund,d.family.progress])
+	text(144,311,"Tiến độ hiện tại sẽ được ghim để bạn có thể quay lại.")
+	if armed:
+		text(144,373,"Nhấn Enter lần nữa để khôi phục     •     Esc hủy",20)
+	else:
+		text(144,373,"↑ ↓ Chọn bản     •     Enter chọn     •     Esc hủy",20)

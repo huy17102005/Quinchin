@@ -285,6 +285,58 @@ func test13():
 	assert(db.migrate(old).is_empty())
 	assert(db.save(db.fetch("backups/"+db.backups()[1]),"choice"))
 	assert(db.load_world().day==13)
+	assert(db.promote("backups/gfuture",old))
+	assert(db.promote("backups/gbroken",{"schema":1}))
+	assert(db.save(a.data,"manual"))
+	assert(db.fetch("backups/gfuture")==old)
+	assert(db.restore_points(a.data.world,a.data.seed).size()==11)
+	return restore_checks()
+
+func restore_checks():
+	var h = Session.new()
+	h.use_slot("recovery")
+	h.start_solo("poppy",{})
+	var db = h.storage
+	assert(h.request_save("manual"))
+	assert(db.pin("good",h.get_snapshot()))
+	assert(db.pin("elsewhere",State.new(733).snapshot()))
+	assert(db.promote("milestones/broken",{"schema":1}))
+	assert(h.submit(h.core.command("poppy","side"))=="ok")
+	var before = h.get_snapshot()
+	var disk = db.load_world()
+	var points = h.restore_points()
+	assert(points.size()==1 and points[0].name=="good")
+	var pick = points[0]
+	for phase in ["hosting","playing","syncing","waiting","idle"]:
+		h.set_phase(phase)
+		assert(h.restore_points().is_empty() and not h.restore_point(pick))
+	h.set_phase("solo")
+	var bad = pick.duplicate()
+	bad.folder = "worlds"
+	assert(not h.restore_point(bad))
+	bad.folder = "milestones"
+	bad.name = "../worlds/current"
+	assert(not h.restore_point(bad))
+	var foreign = db.restore_points("farm-733",733)[0]
+	assert(not h.restore_point(foreign))
+	assert(db.promote("milestones/good",before))
+	assert(not h.restore_point(pick))
+	assert(db.promote("milestones/good",disk))
+	var newer = before.duplicate(true)
+	newer.schema = 99
+	assert(db.promote("worlds/gfuture",newer))
+	assert(db.promote("worlds/previous","gfuture"))
+	assert(h.restore_points().is_empty() and not h.restore_point(pick))
+	assert(not h.request_save("manual") and db.error=="future")
+	assert(db.fetch("worlds/gfuture")==newer)
+	assert(db.promote("worlds/previous",db.fetch("worlds/current")))
+	db.fail = "pointer"
+	assert(not h.restore_point(pick))
+	assert(db.load_world()==disk and h.get_snapshot()==before)
+	db.fail = ""
+	assert(h.restore_point(pick) and h.get_snapshot()==db.load_world())
+	assert(h.core.data.family.progress==0)
+	h.free()
 	return true
 
 func test14():

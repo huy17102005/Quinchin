@@ -175,6 +175,9 @@ def main():
         finish(launch(["-s","suite.gd","--"]+args),"PASS suite")
         if args and not all(x.isdecimal() and 1<=int(x)<=20 for x in args):
             raise SystemExit("Choose part numbers 1-20")
+        if not args or "13" in args:
+            finish(launch(["-s","restore.gd"],"restore"),"PASS restore preview")
+            finish(launch(["-s","restore.gd","--","restart"],"restore"),"PASS undo after restart")
         if not args or "16" in args:
             stop_test()
             failover_matrix()

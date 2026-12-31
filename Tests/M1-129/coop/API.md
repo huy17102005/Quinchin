@@ -39,6 +39,9 @@ Bản hợp lệ có lịch sử khác nhưng chung nguồn cần chọn qua app
 | submit(command: Dictionary) | String, chủ xử lý đồng bộ, khách trả queued rồi chờ command_result, inactive nếu chưa thể gửi |
 | get_snapshot() | Dictionary sao chép sâu tại thời điểm gọi, trước playing chưa phải trạng thái chung |
 | request_save(reason: String) | bool đồng bộ, chỉ chủ hoặc solo đã chọn slot. manual, sleep, exit, handoff, choice |
+| can_restore() | bool, chỉ khi chủ đang chơi riêng, có slot thử và ngoài cảnh chung |
+| restore_points() | Array các bản tóm tắt hợp lệ của cùng thế giới, rỗng khi không có lựa chọn |
+| restore_point(point: Dictionary) | bool đồng bộ. Truyền một phần tử vừa xem. Chỉ trả true khi đã ghim và lưu thành công |
 | request_handoff() | bool đã bắt đầu, giao tiếp bất đồng bộ, chỉ khi hai người chơi ngoài cảnh chung |
 | graceful_exit() | bool đã bắt đầu thoát. Chờ idle. Khách đóng, chủ có khách chuyển quyền, solo lưu nếu có slot |
 | leave() | void ngắt ngay và giải phóng kết nối, không tự lưu. Dùng queue_free sau khi kết thúc |
@@ -87,6 +90,20 @@ storage.fetch("milestones/"+tên_mốc) rồi xác minh State.valid trước
 khi đưa vào phiên mới. Không dùng định dạng thử cho dữ liệu chính thức.
 Lưu kiểu con trỏ bản mới, không đảm bảo chịu được mọi tình huống mất điện
 hoặc hai tiến trình ghi chung slot. Luôn tách slot và thư mục giữa các máy.
+
+## Khôi phục trong phiên chơi riêng
+
+Mỗi phần tử của restore_points() cho biết folder, name, day (từ 1),
+minutes (từ 0), fund, progress, revision và digest. Hiển thị bản tóm tắt
+và yêu cầu người chơi xác nhận trước khi gọi restore_point. Dữ liệu
+được đọc lại từ slot, kiểm tra định dạng, thế giới, seed và digest.
+Không dùng số thứ tự làm định danh. Nếu bản đã đổi, lấy lại danh sách.
+
+Khi thành công, mốc undo_ giữ trạng thái trước khi đổi, kể cả phần chưa
+lưu. Bản được chọn nhận phiên và nhánh mới. Lệnh của phiên cũ hết hiệu lực.
+Phiên gửi snapshot_ready và recovery_notice. Nếu ghi thất bại sau khi
+ghim, mốc an toàn vẫn còn và phiên chơi tiếp tục với trạng thái cũ.
+Mốc ghim nằm ngoài vòng xoay 10 bản dự phòng hợp lệ.
 
 ## Tích hợp và quay lui
 
