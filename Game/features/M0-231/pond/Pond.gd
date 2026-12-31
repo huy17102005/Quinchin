@@ -42,7 +42,10 @@ func set_time(seconds: float) -> void:
 	_seconds = fposmod(seconds, PERIOD)
 	if not is_inside_tree():
 		return
-	var phase := TAU * _seconds / PERIOD
+	# Normalize only the sampled time. Keep the autoplay clock at full precision.
+	# Otherwise t and t + PERIOD can round to opposite sides of a pixel boundary.
+	var sample_time := fposmod(roundf(_seconds * 1000000.0) / 1000000.0, PERIOD)
+	var phase := TAU * sample_time / PERIOD
 	_frame.blit_rect(_water, Rect2i(Vector2i.ZERO, SIZE), Vector2i.ZERO)
 	# Distort only the interior so the silhouette never slides against the bank.
 	for y in range(16, 43):
@@ -50,7 +53,7 @@ func set_time(seconds: float) -> void:
 		var margin := 80 - y
 		_frame.blit_rect(_water, Rect2i(margin + shift, y, 320 - 2 * margin, 1), Vector2i(margin, y))
 	for i in RINGS.size():
-		var age := fposmod(_seconds - 2.9 * i, PERIOD)
+		var age := fposmod(sample_time - 2.9 * i, PERIOD)
 		for lag in [0.0, 0.72]:
 			var u: float = (age - lag) / 3.6
 			if u > 0.0 and u < 1.0:

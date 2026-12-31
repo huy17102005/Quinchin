@@ -41,6 +41,17 @@ func _run() -> void:
 			for x in 320:
 				assert(current.get_bit(x, y) == mask.get_bit(x, y))
 	print("PASS alpha mask 144 frames")
+	for tick in 720:
+		var seconds := tick / 60.0
+		pond.set_time(seconds)
+		var reference: PackedByteArray = pond._frame.get_data()
+		pond.set_time(seconds + 12.0)
+		assert(reference == pond._frame.get_data(), "Loop mismatch at tick %d" % tick)
+	pond.set_time(0.0)
+	for tick in 720:
+		pond._process(1.0 / 60.0)
+	assert(first.get_data() == pond._frame.get_data())
+	print("PASS 720 phase pairs and 720 accumulated 60 Hz steps")
 	var count := get_node_count()
 	for cycle in 100:
 		for quarter in 4:
