@@ -22,3 +22,5 @@ Seed 129. Mỗi lần chạy dựng Game tạm. Không dùng dữ liệu chơi t
 09 · Kênh tin cậy cho trạng thái, không tin cậy có thứ tự cho vị trí. Thử xếp hàng trễ, trùng, đảo và mất gói. Chỉ dự đoán vị trí.
 
 10 · Chặng B · Mũi tên di chuyển, E tương tác, V theo dõi bạn khi ngủ. Đã thử tách vùng, vật cản, rương không cấp lại. Tiếp theo lưu bền. Chưa đo LAN thật.
+
+11 · Saves dưới user://coop-lab. Ghi theo yêu cầu và khi ngủ, không ghi theo phút. Nạp lại bằng instance mới.

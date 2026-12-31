@@ -234,3 +234,18 @@ func test10():
 	a.data.profiles.fern.x=10
 	assert(a.apply("fern",a.command("fern","move",{"dy":-1}))=="collision")
 	return true
+
+func test11():
+	var a = Session.new()
+	a.use_slot("testone")
+	a.start_solo("poppy",{})
+	assert(not a.request_save("periodic"))
+	assert(a.request_save("manual"))
+	var b = Session.new()
+	b.use_slot("testtwo")
+	assert(b.storage.load_world().is_empty())
+	b.use_slot("testone")
+	assert(b.storage.load_world()==a.get_snapshot())
+	a.free()
+	b.free()
+	return true

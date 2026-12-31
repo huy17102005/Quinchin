@@ -144,6 +144,8 @@ func submit(command: Dictionary) -> String:
 func execute(actor, c) -> String:
 	var result = core.apply(actor,c)
 	if result=="ok":
+		if c.op=="sleep" and storage:
+			request_save("sleep")
 		publish()
 	var id = str(c.get("id",""))
 	if actor==me:
@@ -254,3 +256,13 @@ func predict(c):
 		if trial.apply(me,c)=="ok":
 			var p = trial.data.profiles[me]
 			smooth[me] = Vector2(p.x,p.y)
+
+const Saves = preload("Saves.gd")
+var storage
+func use_slot(slot: String):
+	storage = Saves.new(slot)
+
+func request_save(reason: String) -> bool:
+	if not authority or storage==null:
+		return false
+	return storage.save(core.snapshot(),reason)
