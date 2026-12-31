@@ -135,3 +135,14 @@ func test6():
 	assert(s.join_room("fern",{})!=OK)
 	s.free()
 	return true
+
+func test7():
+	var d = preload("res://features/M1-129/coop/Discovery.gd").new()
+	assert(d.open(false,false,32001,true)!=OK)
+	var advert = {"room":"Quinchin Lab","seats":1,"version":State.GAME}
+	for ip in ["127.0.0.1","127.0.0.1","invalid"]:
+		d.observe(ip,advert,1000)
+	assert(d.poll(4499).size()==1 and d.poll(4500).is_empty())
+	d.close()
+	assert(not d.socket)
+	return true

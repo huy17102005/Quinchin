@@ -13,4 +13,6 @@ Seed 129. Mỗi lần chạy dựng Game tạm. Không dùng dữ liệu chơi t
 
 05 · Chặng A · 1.000 hoán vị seed 129, hai chủ thể tranh món cuối, kiểm gửi lại sau tuần tự hóa. Tiếp đến thử phòng. Socket UDP localhost bị từ chối, ENet trả 20 ở bước thăm dò.
 
-06 · Admission et ENet · Phải xác nhận hai phía, kiểm phiên bản, hồ sơ và từ chối người thứ ba ở lớp logic. Chưa xác nhận socket thật.
+06 · Ghép cặp và ENet · Phải xác nhận hai phía, kiểm phiên bản, hồ sơ và từ chối người thứ ba ở lớp logic. Chưa xác nhận socket thật.
+
+07 · Tìm phòng UDP chỉ khi chủ động. Mô phỏng mất thông báo, loại trùng và hết hạn sau 3,5 giây.
