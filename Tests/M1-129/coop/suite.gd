@@ -324,3 +324,23 @@ func test15():
 			h.free()
 			g.free()
 	return true
+
+func test16():
+	var pair = linked()
+	var h = pair[0]
+	var g = pair[1]
+	h.approve(true)
+	deliver(pair)
+	var before = g.core.data.session
+	g.submit(g.core.command("fern","side"))
+	deliver(pair,1)
+	g.lost(1)
+	assert(g.authority and g.core.data.session!=before and g.core.data.family.progress==0)
+	g.use_slot("fallback")
+	assert(g.request_save("manual"))
+	g.confirmed.clear()
+	g.core.data.fund=0
+	assert(g.recover() and g.core.data.fund==30)
+	h.free()
+	g.free()
+	return true

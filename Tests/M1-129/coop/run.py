@@ -42,6 +42,20 @@ def finish(p, expect="", timeout=60):
     if p.returncode or "ERROR:" in out or expect not in out:
         raise SystemExit(f"Godot exit {p.returncode}, expected {expect}")
 
+def stop_test():
+    p = launch(["-s","crash.gd"],"restart")
+    try:
+        end = time.monotonic() + 15
+        while not (game / "stop.ready").exists():
+            if p.poll() is not None or time.monotonic() > end:
+                raise RuntimeError("Stop marker missing")
+            time.sleep(0.02)
+    finally:
+        if p.poll() is None:
+            p.kill()
+        p.communicate(timeout=5)
+    finish(launch(["-s","crash.gd","--","restart"],"restart"),"PASS restart")
+
 def main():
     print(work,flush=True)
     args = sys.argv[1:]
@@ -49,6 +63,8 @@ def main():
         finish(launch(["--"]+[a for a in args if a!="--play"],gui=True),timeout=None)
     else:
         finish(launch(["-s","suite.gd","--"]+args),"PASS suite")
+        if not args or "16" in args:
+            stop_test()
 
 if __name__ == "__main__":
     main()

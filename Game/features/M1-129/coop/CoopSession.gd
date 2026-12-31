@@ -128,6 +128,9 @@ func lost(id):
 	if phase in ["offering","waiting","released"] and (id==1 or id==wire.remote):
 		interrupted()
 		return
+	if not authority and id==1 and phase in ["playing","syncing"]:
+		recover()
+		return
 	if authority and wire.remote==id:
 		core.disconnect_player(wire.guest)
 		wire.remote = 0
@@ -351,3 +354,20 @@ func interrupted():
 			core.data = confirmed.duplicate(true)
 		wire.close()
 		promote_player(true)
+
+func recover() -> bool:
+	var value = confirmed.duplicate(true)
+	var source = "RAM"
+	if not State.valid(value):
+		value = storage.load_world() if storage else {}
+		source = "bản lưu"
+	if not State.valid(value):
+		recovery_notice.emit("Không có bản hợp lệ. Dừng để chọn bản lưu.")
+		leave()
+		return false
+	core.data = value
+	wire.close()
+	promote_player(true)
+	recovery_notice.emit("Khôi phục từ "+source+". Lệnh sau lần xác nhận có thể mất.")
+	snapshot_ready.emit(get_snapshot())
+	return true

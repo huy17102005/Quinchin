@@ -32,3 +32,5 @@ Seed 129. Mỗi lần chạy dựng Game tạm. Không dùng dữ liệu chơi t
 14 · Khách rời nghỉ ở nhà. Khôi phục trước cảnh, chặn 5 cờ hai người, vẫn làm nhiệm vụ phụ.
 
 15 · Chặng C · Hai chiều chuyển chủ, chặn lệnh khi đang bàn giao, cắt tại từng bước bằng hàng đợi thử. Khi bất định tách nhánh. Tiếp theo phục hồi mất chủ.
+
+16 · Khôi phục từ RAM đã chốt hoặc bản bền. Runner dừng tiến trình do chính nó mở sau ghi tạm, nạp lại và thử gửi lại giao dịch đã lưu.
