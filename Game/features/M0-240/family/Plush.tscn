@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://features/M0-240/family/plush.gd" id="1"]
+
+[node name="Plush" type="Node2D"]
+texture_filter = 1
+script = ExtResource("1")
+
+[node name="Body" type="Sprite2D" parent="."]
+hframes = 10
+vframes = 52
+
+[node name="HatAnchor" type="Marker2D" parent="."]
