@@ -1,4 +1,6 @@
-# Quinchin · Chupachup và các bé Capy
+# Quinchin · Cóc, Chupachup và các bé Capy
+
+**[Cóc · số 3](Coc/README.md)** · [Tải ZIP Godot 4.8](Coc/Coc-Godot-4.8.zip) · [Cách tích hợp](Coc/Kit/README.md)
 
 **[Chupachup · số 9](Chupachup/README.md)** · [Tải ZIP Godot 4.8](Chupachup/Chupachup-Godot-4.8.zip) · [Cách tích hợp](Chupachup/Kit/README.md)
 
