@@ -1,5 +1,7 @@
 # Capy · Acc 2 bàn giao Acc 1
 
+**V2 · Chân ngắn và bè.** Mỗi bàn chân rộng 17 px khi đứng chính diện, hai đầu ngón tròn ló ra 7 px dưới bụng. Capy vẫn cao 95 px và giữ nguyên điểm tiếp đất.
+
 **Capy nâu to, thành viên số 12, chỉ số 11** trong [bộ gia đình](https://github.com/huy17102005/Quinchin/blob/513c8a8da2da09568c874712a586f7f0f585960c/Game/features/M0-240/family/plush.gd). Mắt nhỏ khép hờ, mõm nâu, giọt nước mũi xanh. Hai bé Capy Móc Khóa và Capy C2 giữ nguyên.
 
 [Tải gói Godot 4.8](Capy-Quinchin-Godot-4.8.zip) · [Hướng dẫn](Kit/README.md) · [Xem 8 hướng](Preview/Capy-8-huong.gif) · [Tỉ lệ với Lê](Preview/Capy-Le.png)

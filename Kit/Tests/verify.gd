@@ -33,6 +33,16 @@ func verify():
 				var bounds = tile.get_used_rect()
 				assert(bounds.position.x>0 and bounds.position.y>0 and bounds.end.x<96 and bounds.end.y<112)
 				assert(bounds.size.x>=40 and bounds.size.y>=72)
+				if kind=="idle" and i==0:
+					assert(bounds.size.y==95 and bounds.end.y==101)
+					assert(tile.get_pixel(48,93).a>0.9 and tile.get_pixel(48,94).a==0)
+					for center in [36,60]:
+						for y in range(91,98):
+							for x in range(center-8,center+9):
+								assert(tile.get_pixel(x,y).a>0.9)
+						assert(tile.get_pixel(center,100).a==0)
+						for x in [center-3,center+3]:
+							assert(tile.get_pixel(x,100).a>0.9)
 				var blue_count := 0
 				for y in range(12, 53):
 					for x in 96:

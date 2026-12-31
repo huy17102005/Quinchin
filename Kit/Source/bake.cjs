@@ -13,12 +13,6 @@ function pixel(x,y,c){
   const i=(x+y*W)*4
   frame.data[i]=c>>16;frame.data[i+1]=c>>8;frame.data[i+2]=c;frame.data[i+3]=255
 }
-function stamp(img,left,top,flip=false){
-  for(let y=0;y<img.height;y++)for(let x=0;x<img.width;x++){
-    const j=(x+img.width*y)*4
-    if(img.data[j+3])pixel(left+(flip?img.width-1-x:x),top+y,img.data.readUInt32BE(j)>>>8)
-  }
-}
 // Interpolated, tapered limb along a quadratic centerline, shaded in screen space.
 const cocoa=[0x421e1a,0x57261e,0x683220,0x743d29,0x884a31,0x9b5836,0xb56b48]
 const fur=[0x5b2a1b,0x844227,0x99522d,0xb06735,0xc47b3e,0xe0954d,0xf3b465]
@@ -45,17 +39,34 @@ function limb(x,y,X,Y,bend,far){
  }
  drawMap(arm)
 }
-function paw(x,y,dx,far,angle,hipX,hipY){
- const m=new Map(),width=6.6+1.35*abs(dx)
- for(let j=-12;j<=12;j++){
-   let t=(j+12)/12
-   const center=hipX+(x-hipX)*Math.min(1,t)+dx*1.35*Math.max(0,t-.74)
-   for(let i=-10;i<=10;i++){
-     let a=i/width,b=(j-angle*i)/4.6
-     const d=a*a+b*b
-     if(d>1&&(j>0||j+y<hipY||Math.abs(i)>4.7))continue
-     const tone=4.05-1.4*a-1.4*Math.max(-.55,b)-1.65*a*a-(far?1:0)
-     m.set((y+j)*W+R(center)+i,{colors:j<-3?fur:cocoa,tone})
+// Round the lower tummy over the roots of both paws. Head and shoulders
+// remain at the exact original pixel positions, as does the ground pivot.
+function stampBelly(img,left,top,flip){
+ let dstY=0
+ for(let y=0;y<img.height;y++){
+   const rows=(y===62||y===70||y===76)?2:1
+   for(let j=0;j<rows;j++,dstY++)for(let x=0;x<img.width;x++){
+     const i=(x+img.width*y)*4
+     if(img.data[i+3])pixel(left+(flip?img.width-1-x:x),top+dstY,img.data.readUInt32BE(i)>>>8)
+   }
+ }
+}
+// Compact two-lobed paws. The proximal pad is hidden behind the belly.
+// No separate shin. Lower contour and shading alone indicate the toes.
+function paw(x,ground,dx,far,roll,base){
+ const m=new Map(),r=8+R(abs(dx)),center=R(x+.8*dx)
+ for(let i=-r;i<=r;i++){
+   const a=i/r,edge=abs(a)
+   const split=Math.abs(i-R(dx*1.8))
+   const notch=split===0?2:split===1?1:0
+   const curve=edge>.96?3:edge>.84?2:edge>.73?1:0
+   const low=ground-R(roll*a)-Math.max(curve,notch)
+   const top=base-10+R(5*edge**3)
+   for(let j=top;j<=low;j++){
+     const d=low-j
+     const tone=4.85-1.45*a-2.0*a*a-(far?1:0)
+       -(d===1?1.1:0)-(j<=base?1.55:0)-(split===0&&d<2?1:0)
+     m.set(j*W+center+i,{colors:cocoa,tone})
    }
  }
  drawMap(m)
@@ -90,7 +101,7 @@ function make(n,kind,f){
    const q=(t+(side>0?.5:0))%1
    const air=(q-stance)/(1-stance)
    const reach=active?(q<stance?half*(1-2*q/stance):-half*cos(PI*air)):0
-   const rise=active&&q>stance?sin(PI*air)*(run?5.0:3.4):0
+   const rise=active&&q>stance?sin(PI*air)*(run?4.2:2.8):0
    const z=-side*si,far=z<-.1
    const hand=()=>{
      let swing=active?cos(2*PI*(q-.02)):0
@@ -100,15 +111,18 @@ function make(n,kind,f){
      limb(x,y,X,Y,side*co*1.6-1.25*si,far)
    }
    const leg=()=>{
-     const fx=cx+side*13*co+reach*si, fy=floor-4+R(z*2+reach*co*.34-rise)
-     paw(fx,fy,si+side*co*.3,far,si*(rise*.025-reach*.01),bx+side*13*co,by+72)
+     const fx=cx+side*12*co+reach*si
+     const base=by+87
+     const surface=floor+R(z*1.15+reach*co*.20-rise)
+     const bottom=Math.min(base+9,Math.max(base+2,surface))
+     paw(fx,bottom,si+side*co*.14,far,si*(rise*.25-reach*.075),base)
    }
    return {leg,hand,z,far}
  }).sort((a,b)=>a.z-b.z)
  for(const p of parts)if(active||k!==2||!p.far)p.leg()
  for(const p of parts)if(p.far||k===4)p.hand()
  const torso=body[k]
- stamp(torso,bx-Math.floor(torso.width/2),by,mirror)
+ stampBelly(torso,bx-Math.floor(torso.width/2),by,mirror)
  for(const p of parts)if(!p.far&&k!==4)p.hand()
  if(k<3){
    const dx=[8,26,33,0,0,0,-29,-11][n]

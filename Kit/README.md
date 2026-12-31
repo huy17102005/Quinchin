@@ -1,5 +1,7 @@
 # Capy · Bộ chuyển động 8 hướng
 
+**V2 · Chân ngắn và bè.** Mỗi bàn chân rộng 17 px khi đứng chính diện, hai đầu ngón tròn ló ra 7 px dưới bụng. Capy vẫn cao 95 px và giữ nguyên điểm tiếp đất.
+
 Bản thử độc lập cho Vùng đất Quinchin. Đây là bé Capy nâu to với giọt nước mũi xanh, thứ 12 trong hồ sơ gia đình. Chỉ số trong danh sách bắt đầu từ 0 của Acc 1 là 11. Đừng thay Capy Móc Khóa hoặc Capy C2.
 
 ## Chơi thử
@@ -59,4 +61,4 @@ godot --headless --path . --import
 godot --headless --path . --fixed-fps 60 --quit-after 160 -s res://Tests/verify.gd
 ```
 
-Cần đủ năm dòng PASS. Kiểm tra vùng ảnh và viền trong suốt, giọt xanh, drive và HatAnchor khi đứng, 64 trường hợp chuyển hướng và nhịp, 16 hoạt ảnh lặp cùng lúc, điều khiển và dừng. Chưa nghiệm thu cửa sổ thật, Windows, tay cầm hay bản tích hợp.
+Cần đủ năm dòng PASS. Kiểm tra vùng ảnh, dáng chân chính diện và viền trong suốt, giọt xanh, drive và HatAnchor khi đứng, 64 trường hợp chuyển hướng và nhịp, 16 hoạt ảnh lặp cùng lúc, điều khiển và dừng. Chưa nghiệm thu cửa sổ thật, Windows, tay cầm hay bản tích hợp.
