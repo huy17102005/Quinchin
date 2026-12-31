@@ -1,0 +1,25 @@
+# Quinchin · Acc 2 · Đợt giao diện M0
+
+Làm lần lượt cả 6 phần bên dưới, lưu một checkpoint sau mỗi phần và tiếp tục ngay nếu đủ điều kiện. Không cần chờ Huy giao lại từng phần. Nếu bị chặn, ghi lý do, chuyển sang phần độc lập và quay lại sau. Đọc lại bản bàn giao và lịch sử commit khi tiếp tục phiên. Chỉ làm trong hạn mức gói, không mua dịch vụ, không chạy Actions, không tự đổi tài khoản, không tạo lịch. Không mở mốc mới, sửa sổ hay tự ghi PLAY.
+
+## Phạm vi riêng
+
+- Kho huy17102005/Quinchin, nhánh ai/acc2/M0-235/menu-kit-v1. Lấy vào thư mục mới. Giữ nguyên nhánh ao và logo. Đây là bản phát triển độc lập cho acc 1 lấy từng thư mục, tuyệt đối không merge cả nhánh.
+- Chỉ thêm Game/features/M0-235/menu_kit/ và Tests/M0-235/menu_kit/. Tất cả thành phần, kể cả bảng cài đặt 237 và 238, ở trong hai thư mục này. Không sửa START.md, project.godot, autoload, InputMap, tệp game chung, cấu hình thật hoặc dữ liệu người chơi. Không đưa ảnh gia đình, tệp cá nhân hay dữ liệu tài khoản vào kho.
+- Tạo dự án tạm bên ngoài thư mục bàn giao, Game là gốc Godot 4.8 GL Compatibility, GDScript, 1280 × 720. Dùng các scene Control có thể tái sử dụng, không class_name toàn cục, không plugin. Không viết lại hệ thống đổi thiết bị, xử lý phím toàn cục hay lưu game. Acc 1 giữ tích hợp, áp dụng thiết lập và kiểm thử máy đích. Được lấy Logo.png tại 8210c9d4b27d5ba45c177c388efe7b9d791a6141 ở Game/features/M0-233/logo/ làm mẫu trong dự án tạm. Không đóng gói bản sao hoặc thêm phụ thuộc bắt buộc. Không đụng nhạc.
+- Mỹ thuật pixel nguyên bản, gỗ, vải, giấy da, đường chỉ và cúc áo. Màu ấm, chữ Việt đủ dấu, viền rõ, focus nhận ra cả khi không phân biệt màu. Logo 320 × 96 ở phía trên do acc 1 gắn. Tránh che ao phía dưới phải. Ưu tiên thao tác ít bước, không giật khi chuyển chuột và tay cầm.
+
+## Sáu phần phải bàn giao
+
+1. Bộ giao diện dùng lại được. Tạo Theme, nút, ô chọn, thanh trượt, khung và biểu tượng thao tác xác nhận, quay lại, điều hướng. Có trạng thái bình thường, hover, focus, nhấn, vô hiệu hóa. Nút gợi ý lấy nhãn từ bên ngoài để phản ánh ánh xạ hiện tại, không gắn cố định nút Xbox. Kiểm tra màu tương phản và tiếng Việt.
+2. M0-235 · MainMenu.tscn. Sáu lựa chọn theo thứ tự Tiếp tục, Hành trình mới, Tải bản lưu, Chơi cùng nhau, Cài đặt, Thoát game. API configure(state: Dictionary), signal action_requested(id: StringName), ID continue, new_game, load_game, coop, settings, quit. Truyền has_save và can_continue. Nếu thiếu bản lưu, khóa đúng mục, focus Hành trình mới và không mắc kẹt khi điều hướng. Không tạo hay xóa bản lưu, kết nối mạng hoặc tự thoát game.
+3. ConfirmDialog.tscn dùng chung cho thoát và bỏ thay đổi. Mặc định focus lựa chọn an toàn. Hủy bằng thao tác quay lại, trả focus đúng nút cũ, không phát tín hiệu hai lần, không để đầu vào xuyên qua hộp thoại. Tích hợp với menu trong cảnh thử.
+4. M0-237 · DisplayPanel.tscn. Cho chọn độ phân giải từ danh sách bên ngoài, chế độ cửa sổ, không viền, toàn màn hình, cỡ UI, phóng theo bội số nguyên. Có xem trước, giữ hoặc hoàn tác, hết thời gian xác nhận tự trả về cấu hình cũ trong mô hình thử. Không tự gọi DisplayServer thay đổi màn hình máy. Kiểm thử danh sách rỗng, kích thước lạ, chỉnh cỡ chữ và hủy.
+5. M0-238 · GraphicsPanel.tscn. Chọn 30, 60, 90, 120, 144 FPS hoặc không giới hạn. Mức thấp, vừa, cao hoặc tùy chỉnh, mặc định cao và 60 FPS. Danh sách hiệu ứng nhận từ ngoài. Cả hai panel có configure(state: Dictionary), signal preview_requested(values: Dictionary), signal apply_requested(values: Dictionary), signal cancelled. Không đổi giới hạn FPS thật hay tự suy đoán kết quả trên GTX 1650.
+6. SettingsMenu.tscn và cảnh thử hoàn chỉnh nối các phần trên. Điều hướng tab, chỉnh từng giá trị, áp dụng, khôi phục mặc định, hủy bằng bàn phím, chuột và hành động giao diện giả lập Xbox. Nhận trạng thái ban đầu bằng bản sao sâu, trả bản thay đổi qua signal. Kiểm thử mở đóng 100 lần, focus, không tăng node hay kết nối lặp. Ghi bảng khóa state, tín hiệu, đường dẫn scene và ví dụ ghép ngắn cho acc 1.
+
+## Kiểm thử và gửi kết quả
+
+- Mỗi phần phải có bài thử riêng chạy được từ dự án tạm. Test nạp scene, hành vi và hồi quy các phần trước. Chạy thử 1280×720, 1366×768, 1920×1080 và UI lớn, không tràn hoặc cắt chữ. Kiểm tra giao diện bằng ảnh render thật nếu renderer hoạt động. Nếu gặp SIGABRT như lần logo, ghi lỗi, tiếp tục headless và giao lệnh render cho Cloud. Phân biệt ảnh dựng thử và ảnh render Godot. Không xác nhận tay cầm thật, LAN, Windows hoặc FPS khi chưa đo.
+- Ghi Tests/M0-235/menu_kit/HANDOFF.md gồm phần đã xong, bước tiếp, kết quả/lệnh test thật, ảnh, lỗi và phần cần acc 1 ghép. Không cần chờ render để làm các phần độc lập. Không tuyên bố đạt toàn ID.
+- Trước mỗi lần ghi đối chiếu diff, đầu nhánh và tệp. Cập nhật nhánh trên bằng expected_sha với force=false, kiểm lại SHA sau khi ghi. Nếu xung đột dừng ghi và đối chiếu. Không sửa main hoặc mở PR. Nếu không ghi được GitHub, lưu checkpoint local riêng và giữ bản bàn giao hai thư mục. Kết thúc báo Huy SHA cuối, tiến độ 6 phần, preview và lỗi còn lại.
