@@ -1,0 +1,17 @@
+.p0/
+AudioSource/
+Build/
+**/__pycache__/
+*.pyc
+*.tmp
+.env*
+*.key
+*.pem
+*.dat
+*.log
+*.exe
+*.pck
+*.zip
+*.bundle
+*.save
+*.bak
