@@ -40,3 +40,71 @@ Seed 129. Mỗi lần chạy dựng Game tạm. Không dùng dữ liệu chơi t
 18 · Hai tiến trình qua hàng đợi tệp tạm. Đã sửa ID lệnh trùng sau khi mua thất bại. Hai vai so 32 trạng thái mỗi lượt, chuyển ngày một lần, kết toán và nạp lại. Chưa xác nhận ENet.
 
 19 · T01–T05 tự động một phần. Hai Godot đổi vai qua tệp, thêm 100 chu kỳ adapter RAM và 10.000 lệnh lõi. Không suy ra độ bền ENet từ các kết quả này.
+
+20 · Gói nguồn gồm hai thư mục, API.md, runner và cảnh thử. Kiểm tra đường dẫn hoa thường, đồng hồ giả, lỗi lưu và schema tương lai. Không chốt PLAY.
+
+## Bằng chứng và giới hạn
+
+Mac Intel, Python 3.12, Godot 4.8.stable.official.6b1d9928d. Các kết quả
+này chỉ áp dụng cho bản thử và dữ liệu mẫu. Chi tiết điểm nối ở [API.md](API.md).
+
+| Ca | Đã chạy | Phần còn thiếu |
+| --- | --- | --- |
+| T01 | Hai tiến trình thật, đổi chủ giữa hai lượt, mỗi lượt 32 trạng thái so sánh không sai khác. Hai vùng, hai túi, 30/60/144 bước mỗi giây mô phỏng | Truyền bản tin qua tệp cục bộ. Chưa thử hai máy, Xbox, tốc độ render và ENet |
+| T02 | 1.000 hoán vị, phát lại sau lưu, 10.000 lệnh so hai lõi với 10.000 lần gửi lại, sai khác 0. Lượt đo seed 129 mất 1.830 ms cho bài lõi | Chưa đo tải mạng thật |
+| T03 | Ngủ riêng, sát giao năm, bước nhiều ngày. Mẻ nung và tiền thùng chỉ ghi một lần | Dữ liệu thu nhỏ, không phải M2 |
+| T04 | Kiểm tra chuyển quyền hai chiều và rớt ở từng bước qua hàng đợi RAM. Kiểm tra 100 vòng ghép/rời bằng adapter RAM, node trước/sau 1/1, socket mở 0. Chọn từng nhánh và giữ bản khác | Chưa cắt LAN thật. Khôi phục RAM và dừng tiến trình ghi là hai bài riêng |
+| T05 | Runner dừng tiến trình con trước khi đổi con trỏ, tiến trình mới đọc lại và không cấp trùng. Tệp cắt, 16 lần lưu, 10 dự phòng, mốc ghim. Mô phỏng lỗi quyền và hết chỗ | Chưa thử mất điện, nâng bản Windows portable hoặc đầy ổ đĩa thật |
+
+Đầu ra chuẩn cần có PASS suite 20, PASS restart và PASS pair cho mỗi vai
+ở cả hai lượt. Hàng đợi tệp chỉ dùng trong pair.gd ở chế độ files. Runner
+đọc và ghi trong thư mục tạm riêng, đặt timeout, chỉ dừng tiến trình con của
+nó. Mỗi lượt tạo project mới, không tự dùng lại slot của lượt trước.
+Không dùng thông tin đăng nhập hoặc dữ liệu gia đình.
+
+Trên máy hiện tại, bind UDP localhost bị PermissionError (Errno 1), ENet
+create_server trả 20. --enet không thể khởi động kiểm thử socket. --play
+dừng với SIGABRT (-6). Vì vậy chưa có ảnh chụp renderer, chưa xác minh
+phòng LAN, thông báo UDP, từ chối người thứ ba qua mạng, cửa sổ chơi,
+100 vòng ENet hoặc chuyển chủ qua mạng. Không đổi quyền hoặc firewall.
+
+## Chạy từ gốc sau khi giải nén
+
+Python 3.10+ và Godot 4.8 bản tiêu chuẩn. Đặt biến GODOT trỏ tới executable
+hoặc để godot trên PATH. Trên Windows PowerShell có thể dùng
+`$env:GODOT = (Get-Command godot).Source` nếu có trong PATH và thay
+python3 bằng py -3. Dùng bản console để thu nhật ký.
+
+```sh
+python3 Tests/M1-129/coop/run.py
+python3 Tests/M1-129/coop/run.py 16
+python3 Tests/M1-129/coop/run.py --pack
+python3 Tests/M1-129/coop/run.py --enet
+python3 Tests/M1-129/coop/run.py --enet-stress
+```
+
+--pack ghi Quinchin-Coop.zip trong thư mục tạm in trên dòng đầu.
+--enet thử UDP loopback, hai vai và khách thứ ba, cổng do hệ điều hành
+chọn. --enet-stress thử 100 lượt phòng trên localhost, tách theo lượt.
+Chỉ thực hiện các lệnh mạng tại môi trường cho phép loopback.
+Không dùng kết quả files thay cho kiểm thử ENet.
+
+Hai cửa sổ localhost, chạy từng lệnh trong một terminal riêng, cùng cổng
+trống. Chủ nhấn Y khi thấy lời mời, N để từ chối. Lệnh join là xác nhận
+của khách. Không mở cổng router. Để thử một mình dùng --play không tham số.
+
+```sh
+python3 Tests/M1-129/coop/run.py --play host 42129
+python3 Tests/M1-129/coop/run.py --play join 42129
+```
+
+Trong cảnh thử, đi bằng phím mũi tên. E để ngủ/thức, mua, lấy đồ hoặc
+qua cổng. V quan sát bạn khi ngủ. Q tăng cờ phụ. F5 lưu, F9 nạp bản của
+slot trong cùng lần chạy riêng, H rời hoặc chuyển chủ. Khi được hỏi,
+1 giữ bản chủ, 2 giữ bản đến. Để thử LAN có chủ đích từ hai phiên solo,
+F8 tìm, nhập IP nội bộ vào ô và nhấn Enter, F6 tạo hoặc F7 tham gia.
+Máy chủ nhập IP của chính máy chủ. Chỉ dùng thiết bị do người thử quản lý.
+
+Bước tiếp cho Acc 1 là chạy --enet và --play trên máy có quyền, đối chiếu
+T01–T05 và kiểm tra đóng cửa sổ lúc bàn giao. Chỉ tích hợp module khi
+đã duyệt. Không có thay đổi sổ, nhạc, menu, ao, logo hoặc dự án chính.

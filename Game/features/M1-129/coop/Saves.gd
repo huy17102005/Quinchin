@@ -2,6 +2,7 @@ extends RefCounted
 const State = preload("FarmState.gd")
 var base := ""
 var fail := ""
+var staged: Callable
 var error := ""
 var allowed := ["manual","sleep","exit","handoff","choice"]
 
@@ -16,23 +17,22 @@ func fetch(path):
 	if not FileAccess.file_exists(base+path):
 		return null
 	var f = FileAccess.open(base+path,FileAccess.READ)
-	if not f or f.get_length()<12 or f.get_length()>8388608:
+	if not f or f.get_length()<68 or f.get_length()>8388608:
 		return null
 	var bytes = f.get_buffer(f.get_length())
 	f.close()
-	var packet = bytes_to_var(bytes)
-	if not packet is Array or packet.size()!=2 or not packet[0] is PackedByteArray:
+	var header = bytes.slice(0,64).get_string_from_ascii()
+	var packet = bytes.slice(64)
+	if packet.hex_encode().sha256_text()!=header:
 		return null
-	if packet[0].hex_encode().sha256_text()!=packet[1]:
-		return null
-	return bytes_to_var(packet[0])
+	return bytes_to_var(packet)
 
 func write(path, value):
 	var buf = var_to_bytes(value)
 	var f = FileAccess.open(base+path,FileAccess.WRITE)
 	if not f:
 		return false
-	var ok = f.store_buffer(var_to_bytes([buf,buf.hex_encode().sha256_text()]))
+	var ok = f.store_buffer(buf.hex_encode().sha256_text().to_ascii_buffer()) and f.store_buffer(buf)
 	f.flush()
 	f.close()
 	return ok and fetch(path)==value
@@ -91,6 +91,8 @@ func save(d,reason):
 	for key in State.IDS:
 		if not promote("profiles/"+key+"_"+id,d.profiles[key]) or not promote("settings/"+key+"_"+id,d.profiles[key].settings):
 			return false
+	if staged.is_valid():
+		staged.call()
 	if fail=="pointer" or not promote("worlds/current",id):
 		return false
 	rotate()

@@ -262,7 +262,7 @@ func test12():
 	db.fail=""
 	assert(db.save(a.data,"exit"))
 	var f = FileAccess.open(db.base+"worlds/"+db.fetch("worlds/current"),FileAccess.WRITE)
-	f.store_8(2)
+	f.store_buffer(var_to_bytes(a.snapshot()).slice(0,166))
 	f.close()
 	assert(db.load_world().fund==30)
 	return true
@@ -416,4 +416,28 @@ func test19():
 	g.free()
 	assert(get_node_count()==count)
 	print("100 in-memory reconnects nodes before/after=",count,"/",get_node_count()," sockets created=0")
+	return true
+
+func test20():
+	for file in ["CoopSession.gd","FarmState.gd","Saves.gd","Discovery.gd","Wire.gd"]:
+		assert(file in DirAccess.get_files_at("res://features/M1-129/coop"))
+	var h = Session.new()
+	h.start_solo("poppy",{})
+	h.use_slot("last")
+	h.core.clock=func():return 0.75
+	h._process(0.0)
+	assert(h.core.data.elapsed==0.75)
+	var saved = h.get_snapshot()
+	h.storage.fail="no_space"
+	assert(not h.request_save("manual") and h.get_snapshot()==saved)
+	h.storage.fail=""
+	assert(h.graceful_exit())
+	var future = saved.duplicate(true)
+	future.schema=99
+	assert(h.storage.promote("worlds/gfuture",future))
+	assert(h.storage.promote("worlds/current","gfuture"))
+	assert(h.storage.load_world().is_empty() and h.storage.error=="future")
+	assert(not h.storage.save(saved,"exit"))
+	assert(h.storage.fetch("worlds/current")=="gfuture")
+	h.free()
 	return true

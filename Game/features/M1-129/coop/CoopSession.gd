@@ -73,7 +73,7 @@ func connected(id):
 		wire.send(1,{"type":"hello","profile":me,"game":State.GAME,"protocol":State.PROTOCOL,"confirm":true,"copy":joining_copy})
 
 func receive(sender: int, m: Dictionary):
-	if authority and m.type=="hello":
+	if authority and m.type=="hello" and phase in ["hosting","playing","syncing"]:
 		var answer = wire.admit(sender,m)
 		if answer=="pending":
 			wire.pending["copy"] = m.get("copy",{})
@@ -125,6 +125,9 @@ func _exit_tree():
 
 func _process(_dt):
 	wire.pump()
+	if phase=="joining" and wire.peer and wire.peer.get_connection_status()==MultiplayerPeer.CONNECTION_DISCONNECTED:
+		recovery_notice.emit("Không kết nối được phòng.")
+		leave()
 	if advertised:
 		advert_delay -= _dt
 		if advert_delay<=0:
@@ -159,6 +162,8 @@ func lost(id):
 		set_phase("hosting")
 	if wire.pending.get("sender")==id:
 		wire.pending.clear()
+		candidates.clear()
+		summaries.clear()
 
 
 var barrier := -1
@@ -312,10 +317,15 @@ func use_slot(slot: String):
 	storage = Saves.new(slot)
 
 func request_save(reason: String) -> bool:
-	if not authority or storage==null or phase not in ["solo","hosting","playing","syncing"]:
+	if not authority or storage==null or not reason in storage.allowed or phase not in ["solo","hosting","playing","syncing"]:
 		return false
+	var before = core.snapshot()
 	checkpoint()
-	return storage.save(core.snapshot(),reason)
+	if storage.save(core.snapshot(),reason):
+		return true
+	core.data = before
+	recovery_notice.emit("Không lưu được. Vẫn giữ phiên đang chơi.")
+	return false
 
 var transfer := ""
 var timeout := 0.0
@@ -333,7 +343,7 @@ func request_handoff() -> bool:
 
 func transfer_message(sender,m):
 	if not authority and sender==1 and m.type=="offer" and phase=="playing":
-		if not State.valid(m.get("value")) or m.value.session!=core.data.session:
+		if not m.get("token") is String or not State.valid(m.get("value")) or m.value.session!=core.data.session:
 			return
 		confirmed = m.value.duplicate(true)
 		transfer = m.token
@@ -365,6 +375,8 @@ func promote_player(fork: bool):
 	transfer = ""
 	timeout = 0.0
 	set_phase("solo")
+	if storage:
+		request_save("handoff")
 
 func interrupted():
 	if phase=="released":
@@ -398,7 +410,9 @@ var summaries := []
 
 func checkpoint():
 	var d = core.data
-	var stamp = [d.session,d.revision,d.day,d.elapsed,d.branch,d.fund,d.family.progress]
+	var stamp = d.duplicate(true)
+	stamp.erase("history")
+	stamp.erase("tip")
 	var key = var_to_bytes(stamp).hex_encode().sha256_text()
 	if d.tip!=key:
 		d.history.append(d.tip)

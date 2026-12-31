@@ -63,6 +63,8 @@ func pump():
 	if not peer or peer.get_connection_status()==MultiplayerPeer.CONNECTION_DISCONNECTED:
 		return
 	peer.poll()
+	if not peer or peer.get_connection_status()==MultiplayerPeer.CONNECTION_DISCONNECTED:
+		return
 	for i in mini(64,peer.get_available_packet_count()):
 		if not peer:
 			break

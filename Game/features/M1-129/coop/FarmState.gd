@@ -40,6 +40,16 @@ static func valid(d) -> bool:
 		return false
 	if not d.get("elapsed") is float or not is_finite(d.elapsed) or d.elapsed<0 or d.elapsed>=1800:
 		return false
+	if d.scene not in ["","story","reunion","festival","boss","wedding"]:
+		return false
+	if not d.history.all(func(v):return v is String):
+		return false
+	for key in d.orders:
+		var order = d.orders[key]
+		if not key is String or not order is Dictionary or order.get("actor") not in IDS:
+			return false
+		if order.get("op") not in ["buy","take"] or not number(order.get("seq")):
+			return false
 	if d.profiles.size()!=2:
 		return false
 	for id in IDS:
@@ -112,6 +122,8 @@ func advance(seconds: float) -> int:
 	if total>1800.0*(2147483647-data.day):
 		return 0
 	var count := floori((total+0.0000001)/1800.0)
+	if count and (not number(data.fund+data.shipment) or not number(data.processed+count) or not number(data.revision+1) or not number(data.profiles.poppy.bag.ore+data.kiln)):
+		return 0
 	data.elapsed = maxf(0,total-count*1800.0)
 	if count:
 		morning(data,count)

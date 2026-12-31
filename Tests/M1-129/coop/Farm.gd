@@ -8,6 +8,7 @@ var spectator := false
 var serial := 0
 var me := "poppy"
 var pending_id := ""
+var waiting_exit := false
 
 func _ready():
 	add_child(s)
@@ -62,6 +63,8 @@ func _unhandled_key_input(event):
 				issue("take")
 
 func _process(dt):
+	if get_tree().current_scene==self:
+		get_tree().auto_accept_quit = false
 	if s.discovery.socket and not s.advertised:
 		rooms = s.discovery.poll(Time.get_ticks_msec())
 		if rooms:
@@ -164,7 +167,10 @@ func setup_lan():
 	add_child(address)
 	address.text_submitted.connect(func(_value):address.release_focus())
 	s.branch_choice_required.connect(func(_choices):note = "Chọn 1 hoặc 2")
-	s.phase_changed.connect(func(_value):pending_id = "")
+	s.phase_changed.connect(func(value):
+		pending_id = ""
+		if waiting_exit and value=="idle":
+			get_tree().quit())
 
 func lan(host):
 	var ip = address.text.strip_edges()
@@ -220,3 +226,12 @@ func comparison():
 		for i in 2:
 			var v = s.summaries[i]
 			text(76,238+42*i,"%d. Ngày %d · %02d giờ · Quỹ %d · Tiến độ %d · r%d · %s"%[i+1,v.day,int(v.hour),v.fund,v.progress,v.revision,v.latest.left(10)])
+
+func _notification(what):
+	if what==NOTIFICATION_WM_CLOSE_REQUEST and is_inside_tree() and get_tree().current_scene==self:
+		waiting_exit = true
+		if s.phase=="idle":
+			get_tree().quit()
+		elif not s.graceful_exit():
+			waiting_exit = false
+			note = "Chưa thoát được, kiểm tra lưu hoặc bàn giao."
