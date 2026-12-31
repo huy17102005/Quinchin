@@ -1,0 +1,36 @@
+A01	0	122-123,134-138,231-232,234-239,250-251	Khung game, cảnh mở, điều khiển và menu	Nhập ao, logo, menu đã có. Nối ánh xạ và cài đặt thật. Thử rút thiết bị khi giữ nút, không bấm xuyên hoặc mất focus. T15.
+A02	1	40,42,44-45,128-133	Đồng bộ, giờ, lưu, quỹ, quyền chủ	Tiếp quản coop-v1 và API.md. Hai cửa sổ đổi vai, tiền và đồ khớp, sống sót qua tắt giữa ghi, tách nhánh phục hồi. T01–T05.
+A03	2	46,193-195,217-218	Thời tiết, khởi đầu và chuyển ngày	Tạo sân, phát đồ qua C01, xử lý lịch B03 và C03 đúng một lần khi ngủ sát giao mùa, tải lại không nhận trùng.
+A04	3	1-6,10-12,37-38,101-105,124,190-192,196-197,200-213	Truyện, đạo diễn cảnh và ký ức	Viết khung bí mật và một tuyến đoàn tụ mẫu. Chờ an toàn, hai người chọn lại, mất mạng không thưởng dở. Thử cưới khi đủ 13. T06–T09.
+A05	3	143-145,147-149,151-154,254	Nhà và hệ đặt đồ	Ghép 8 phòng, 13 giường và đồ B06. Không chặn cửa. Phòng chung chỉ tính một lần. Sau 2 ngày nhà lớn đổi hình trên nền đất cũ.
+A06	3	257-259	Biên tập kịch bản	Kiểm tra từng chương có khoảng thư giãn, không dùng kỷ niệm riêng, không lộ bất ngờ. Viết kết quả các lựa chọn và điều kiện quay lại.
+A07	4	-	Tích hợp chiến đấu với thế giới	Gắn lệnh C04–C10 với tay cầm, đồng bộ đội và chuyển vùng. Đối chiếu mất kết nối khi boss chuyển pha. Chạy T10, T11, T16.
+A08	5	-	Tích hợp nghề và chợ	Nối giờ, giao dịch, cửa tiệm và ngày mới. Thử hai người cùng dùng nguyên liệu cuối và đầy rương. Chạy T02, T03, T12.
+A09	6	99-100,106-111,113-115,155-158,166-167,219,255-256	Thế giới, làng và nhiệm vụ	Xây ô đất và đường tắt, mở mây, ngựa hai chỗ, 7 cư dân đầu đến 20–25 NPC chính. Trạng thái bản đồ đúng dù hai camera xa nhau. T13.
+A10	7	47,150,168-170,260-261	Nội dung chính đầy đủ	Hoàn thiện từng chương, 13 hành trình đoàn tụ, lễ hội kín và kết thúc. Thử bỏ qua mùa, tiếp tục sau kết và nhiệm vụ dang dở không khóa.
+A11	8	120,125-127	Ánh sáng, âm thanh và bản Windows	Ghép tài nguyên hợp lệ, kiểm âm, đo khung hình, chạy lại T01–T16, thử cập nhật và quay lui giữ dữ liệu. Không công bố khi thiếu nghiệm thu.
+B01	0	116-117,233,240-243	Chuẩn mỹ thuật và 13 mẫu	Dùng Lê và Capy V2 làm chuẩn, không vẽ lại logo đã giao. Làm đủ từng bé, test 8 hướng, điểm chân, bóng, điểm nón, hình ở cỡ chơi và ảnh duyệt.
+B02	0	118-119,244-249	Bố mẹ và chân dung	Dựng bộ phận thay được và ảnh tĩnh từ ngực. Chưa có ảnh thì dùng mẫu tạm. Đổi màu, ẩn trang bị, không đổi chỉ số hay đổi ngoại hình vì mưa.
+B03	2	43,48-49,52-57	Trồng trọt, đói và nấu ăn	Chơi từ dọn đất tới thu hoạch, nấu bằng rương gần. Thử mưa, cây đa mùa, nhà kính, 3 mức sao, cạn thể lực, kênh không tự tưới.
+B04	3	7-9,30,34-36,39,198-199	Đời sống 13 con và hai vợ chồng	Thiết kế thói quen, tương tác, quan hệ độc lập, nhớ cách đối xử. Con được từ chối và chỉ có một ô nón. Test cả 13 cùng hoạt động.
+B05	3	-	Hoạt ảnh gia đình và tranh	Ôm, bế, cõng, nắm tay, sinh hoạt, biểu cảm và tranh theo mã sự kiện acc 1 cấp. Đảo vai, rời giữa động tác, không kẹt điều khiển.
+B06	3	146,252-253	Mỹ thuật nhà và nội thất	Tạo bộ mái, hiên, cửa, đồ đa lớp, điểm tương tác và hoạt ảnh. Thử ngồi, ngủ và tự dùng đồ, trả chỗ khi bị hủy. A05 quản lý vị trí.
+B07	5	50-51,58-65	Chăn nuôi và chế biến	11 loài đúng sản phẩm, chỉ mua, không sinh sản hay ấp trứng. Không lẫn nhân vật. Làm món và máy nông sản trên hàng đợi C03.
+B08	5	66-68,171-173	Câu cá và 12 nghề	Thanh bám cá, khoảng 40 loài, sổ và kỷ lục. Cấp 5 và 10 chọn chuyên môn, đổi không mất kinh nghiệm. Đang câu phải hoãn cảnh chung.
+B09	6	41,96-98,112,159-165	NPC và quan hệ	Tạo sprite, lịch, sở thích, ví con, cưỡi ngựa cùng con. Quà tách từng người, không tụt tình cảm vì bận. Chỉ một cặp NPC có con theo truyện.
+B10	7	31-33,223-230	Nghề con và thời trang	13 tuyến nghề riêng, đủ hoạt động tại nhà. Tủ đồ độc lập, RGB và HEX, thử một nón cho cả 13, thay đồ không mất dáng và đặc điểm gốc.
+B11	8	121	Hoàn thiện hoạt ảnh và tài nguyên	Rà sprite người, động vật, cây, đồ vật và công trình qua mùa. Kiểm hướng, tay, chỗ neo, che khuất, chữ Việt và hiệu năng đông nhân vật. T14.
+C01	2	84-87,139-142	Kho vật phẩm, túi và rương	Khởi động bằng sân thử hai người. 12 đến 48 ô, 999 một chồng, rương 36, món riêng, khóa yêu thích, chia và cất nhanh. Tranh món cuối đúng một lần. T02.
+C02	2	75-76,88-90	Công cụ, rèn và chế tạo	Nâng công cụ, cho mượn và trả sau 1–2 ngày. Bàn và túi chỉ dùng nguyên liệu hợp lệ, không nhân đôi. Chế tạo tức thì.
+C03	2	91-92,181-183	Sản xuất, bán hàng và thể lực	Máy chung, rương đầu ra, thùng bán, hiệu ứng thức ăn. Thử ngủ qua hạn và đầy đầu ra, giữ mẻ và tiền một lần. T03, T12.
+C04	3	13-16	Đội, đồng hành và cứu hộ	Thử hai nhóm tách vùng và hội quân sáu thành viên, AI theo lệnh, cứu tại chỗ, khâu vá hoặc cấp cứu, giữ đồ khi gục.
+C05	4	17-20,27-29	Nền chiến đấu và trang bị	Sân đấu chơi được, combo ba đòn, tích lực, né, đỡ, bốn loại vũ khí. Đổi hai tay lúc đầy túi không mất đồ. T10.
+C06	4	21-26,174-180	Phát triển và nâng cấp	Bốn nhánh chung, thành thạo riêng, không cấp tổng. Thử thất bại cường hóa, phép và tiến hóa giữ nâng cấp, chống nhận trùng điểm.
+C07	4	69-74,77-78	Mỏ và luyện kim	Tạo 100 tầng và mỏ vô tận, tầng cố định, seed theo ngày, mỏ phụ, quặng và lò. Tầng có người không thay dưới chân. T16.
+C08	4	79,184-186	Quái thường, thuốc và hiệu ứng	Chỉ chuột, lợn rừng, quạ với biến thể, hoạt ảnh và hiệu ứng riêng. Thử quạ vượt vật cản, lợn đâm tường và đấu tập không hao đồ.
+C09	4	80-83	Boss và phần thưởng	Làm mẫu boss 2–3 pha rồi đủ mốc 10 và 25. Tầng 50, 100 ưu tiên boss lớn. Đấu lại sau thắng cần triệu hồi, thua thì không. T11.
+C10	4	187-189	Cân bằng trận và lối tắt	Một độ khó, đo thời gian hạ, sát thương, nhịp báo đòn và thử lại cho đội một hoặc hai người theo quyền 131. Không tự đặt thêm cấp độ khó.
+C11	5	93-95	Kinh tế và cửa hàng	Bảng giá, tin thị trường, mua bán và mở cửa qua lịch B09. Không phạt bán nhiều. Hiện nguyên nhân đóng trên cửa, nhất quán với bản đồ.
+C12	6	220-222	Bảo tàng và cổ vật	Hiến trực tiếp, đánh dấu món còn thiếu, hai người hiến đồng thời chỉ nhận một lần. Cổ vật chỉ từ mỏ và rương.
+C13	7	214-216	Thành tựu, thống kê và cân bằng dài hạn	Tách số liệu riêng và chung, đối chiếu tổng kết năm với sổ, đo công sức và phần thưởng. Không kéo dài bằng việc bắt buộc lặp vô ích.
+C14	8	-	Kiểm thử tải và hoàn thiện combat	Đo tải khi có nhiều quái, hiệu ứng và vật rơi. Phát lại seed, chạy hồi quy, bàn giao số đo thật và danh sách lỗi theo mức độ.

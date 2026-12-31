@@ -1,0 +1,21 @@
+241	M0	Nguồn tài nguyên	Ưu tiên tài nguyên có giấy phép phù hợp, công cụ sẵn có, AI và chỉnh tay. Huy định hướng mẫu riêng ngoài đời, đặc biệt 13 con. Có thể hỏi Huy ý tưởng hoặc nhờ cung cấp nguồn. Không tự mua hay sao chép tài sản trả phí.
+242	M0	Chất lượng đồ họa	Pixel chi tiết, ánh sáng động, bóng, phản chiếu, cây cỏ, thời tiết và chuyển động môi trường. Có tùy chỉnh hiệu năng cho hai máy. Hoàn thiện hiệu ứng ở M8.
+243	M0	Chuẩn sprite	Lấy Lê và Capy V2 làm mẫu. Khung linh hoạt theo dáng, mật độ pixel nhất quán. Nhân vật chính di chuyển 8 hướng, có nhịp thở, chớp mắt, động tác riêng. Dáng không chân lơ lửng. Bố mẹ, NPC, quái có chất lượng tương xứng.
+244	M0	Ngoại hình mặc định	Huy và Quyên có mẫu pixel fantasy dựa trên ảnh thật do hai người cung cấp, sau đó tự do tùy chỉnh tóc, khuôn mặt, da, quần áo và phụ kiện.
+245	M0	Tỷ lệ người	Nhân vật người cao khoảng 3–3,5 đầu. Đủ chỗ thể hiện trang phục, cử động và chiến đấu.
+246	M0	Mặt trên bản đồ	Có mắt, lông mày, má hồng, miệng và chớp mắt tự nhiên. Không bắt buộc thêm hệ biểu cảm động hay nhìn theo mục tiêu.
+247	M0	Chân dung thoại	Tranh pixel tĩnh từ ngực trở lên, đổi biểu cảm theo hội thoại. Áp dụng đồng bộ ngoại hình theo 230.
+248	M0	Thời trang và chỉ số	Bố mẹ có lớp thời trang riêng phủ trang bị, ẩn từng phần mà vẫn giữ chỉ số. Con chỉ đội nón. Hoàn thiện phối và lưu bộ ở M7.
+249	M0	Ngoại hình và thời tiết	Giữ nguyên ngoại hình khi mưa, tuyết, xuống nước, làm nông hay đào mỏ. Hiệu ứng môi trường vẫn chạy theo 046 và 120.
+250	M0	Vật đang chọn	Vũ khí hoặc công cụ được chọn để sử dụng luôn hiện trên tay, kể cả khi đứng yên. Giữ quyền cất, rút và ẩn theo 019, 029, 135–137.
+251	M0	Nhịp di chuyển	Đi bộ và chạy 8 hướng, tăng giảm tốc tự nhiên. Giữ analog, phản hồi điều khiển và lướt theo 113.
+252	M3	Đồ dùng trong nhà	Nội thất tương tác được, có chuyển động cho lò sưởi, đồng hồ, nến, rèm và cây cảnh. Giữ hành vi tự dùng đồ đã chốt ở 146.
+253	M3	Kiến trúc nhà	Châu Âu trung cổ pha Việt Nam, mái ngói đỏ, hiên và sân vườn.
+254	M3	Nâng cấp mặt ngoài	Nhà trông lớn dần, thêm cửa sổ và mở rộng hiên theo cấp. Không lấn thêm ô đất theo 151. Tùy biến riêng theo 150.
+255	M6	Bản sắc từng khu	Mỗi khu có kiến trúc riêng, cùng ngôn ngữ châu Âu trung cổ fantasy và nét Việt Nam.
+256	M6	Quy mô khám phá	Thế giới rộng, mở khóa dần, nhiều hoạt động có chiều sâu, bí mật riêng từng vùng, có đường tắt và phương tiện giảm đi lại lặp.
+257	M3	Đời thật và hư cấu	Cốt truyện và thế giới độc lập với kỷ niệm đời thật. Giữ tên, ngoại hình, tính cách, cách gọi và quan hệ đã thống nhất. Kỷ niệm 124 và 213 phát sinh trong game.
+258	M3	Sắc thái truyện	Ưu tiên vui vẻ, ấm áp, nhẹ nhàng. Cho phép nút thắt tối, bất ngờ và cảm xúc sâu. Bảo toàn gia đình, kết thúc viên mãn. Không khóa tỷ lệ phần trăm.
+259	M3	Giới hạn nội dung	Acc 1 tự cân đối nội dung nhạy cảm theo 258, giữ trải nghiệm thư giãn. Giữ giới hạn hình ảnh cụ thể đã chốt ở các mục khác.
+260	M7	Thời lượng chính	Không áp số giờ cố định. Làm hành trình chính phong phú và dài nhất trong khả năng giữ chất lượng. Cho phép hoạt động lặp nếu hấp dẫn, tiến bộ rõ và thưởng xứng đáng.
+261	M7	Sau kết thúc	Tập trung nguồn lực vào trải nghiệm chính. Vẫn sinh hoạt, làm nông, chăm gia đình và hoàn thành việc dang dở. Giữ mỏ vô tận và nội dung đã chốt. Không mở chiến dịch hậu truyện riêng.
