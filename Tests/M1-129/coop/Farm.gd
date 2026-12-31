@@ -1,9 +1,146 @@
 extends Node2D
-var pos := Vector2(128,128)
-func _process(delta):
-	pos += Input.get_vector("ui_left","ui_right","ui_up","ui_down") * 120 * delta
+
+const Session = preload("res://features/M1-129/coop/CoopSession.gd")
+var s = Session.new()
+var note := ""
+var cooldown := 0.0
+var spectator := false
+var serial := 0
+var me := "poppy"
+var pending_id := ""
+
+func _ready():
+	add_child(s)
+	s.command_result.connect(result)
+	s.pairing_requested.connect(func(_id): note = "Có khách • Y đồng ý / N từ chối")
+	s.recovery_notice.connect(func(text):note = text)
+	var a = OS.get_cmdline_user_args()
+	var err := 0
+	if a.size()>=2 and a[0]=="host":
+		err = s.host_room(me,{},{"port":int(a[1])})
+	elif a.size()>=2 and a[0]=="join":
+		me = "fern"
+		err = s.join_room(me,{"port":int(a[1]),"confirm":true})
+	else:
+		err = s.start_solo(me,{})
+	if err:
+		note = "Không mở được phòng (%d)"%err
+
+func result(id,status):
+	if id==pending_id:
+		pending_id = ""
+	note = "Đã thực hiện" if status=="ok" else "Chưa thể: "+status
+
+func issue(op, args={}):
+	if not pending_id.is_empty():
+		return
+	var c = s.core.command(me,op,args)
+	pending_id = c.id
+	if s.submit(c)!="queued":
+		pending_id = ""
+
+func _unhandled_key_input(event):
+	if not event.pressed or event.echo:
+		return
+	match event.keycode:
+		KEY_Y: s.approve(true)
+		KEY_N: s.approve(false)
+		KEY_V: spectator = not spectator
+		KEY_E:
+			var p = s.core.data.profiles[me]
+			if p.sleep:
+				issue("wake")
+			elif p.x==17 or (p.x==0 and p.area=="village"):
+				issue("gate")
+			elif p.x<=4:
+				issue("sleep")
+			elif p.x<=7:
+				issue("buy")
+			else:
+				issue("take")
+
+func _process(dt):
+	cooldown -= dt
+	var dir = Input.get_vector("ui_left","ui_right","ui_up","ui_down")
+	if cooldown<=0 and dir.length()>0.4 and s.phase in ["playing","hosting","solo"]:
+		var horizontal = abs(dir.x)>abs(dir.y)
+		issue("move",{"dx":int(sign(dir.x)) if horizontal else 0,"dy":0 if horizontal else int(sign(dir.y))})
+		cooldown = 0.14
+	for id in s.State.IDS:
+		s.position_of(id,dt)
 	queue_redraw()
 
+func box(x,y,w,h,color):
+	draw_rect(Rect2(int(x),int(y),w,h),Color(color))
+
+func text(x,y,line,size=18):
+	draw_string(ThemeDB.fallback_font,Vector2(x,y),line,HORIZONTAL_ALIGNMENT_LEFT,-1,size,Color("fff3cc"))
+
+func tree(x,y):
+	box(x+13,y+20,9,21,"75433a")
+	box(x+4,y+7,30,23,"27594a")
+	box(x+9,y,18,32,"397751")
+	box(x,y+11,34,13,"438958")
+	box(x+7,y+6,17,9,"8dc45d")
+	box(x+13,y+2,10,6,"cdda73")
+
 func _draw():
-	draw_rect(Rect2(0,0,960,540), Color("99b861"))
-	draw_rect(Rect2(pos,Vector2(20,24)), Color("774543"))
+	var d = s.core.data
+	var p = d.profiles[me]
+	var camera = me
+	if spectator and p.sleep:
+		camera = "fern" if me=="poppy" else "poppy"
+	var farm = d.profiles[camera].area=="farm"
+	box(0,0,960,540,"342638")
+	text(25,29,s.core.label()+"   %02d:%02d   •   "%[int(d.elapsed/75),int(d.elapsed/1.25)%60]+("Sân trại" if farm else "Làng")+"   •   "+s.phase)
+	text(25,55,"Quỹ %d     Hạt %d     Quặng %d     %s"%[d.fund,p.bag.seed,p.bag.ore,note])
+	box(0,72,960,386,"86b965" if farm else "a3bb75")
+	box(0,228,960,50,"e4bc78")
+	for i in 80:
+		box(i*173%954,82+i*71%360,6,3,"d4d878")
+	for i in 20:
+		tree(i*48,68)
+		tree(i*48,414)
+	for cell in s.core.rocks("farm" if farm else "village"):
+		tree(140+cell.x*38,78+cell.y*38)
+	var gx = 784 if farm else 137
+	box(gx,214,42,6,"884634")
+	box(gx,215,5,46,"884634")
+	box(gx+37,215,5,46,"884634")
+	text(gx-5,208,"Làng" if farm else "Trại")
+	if farm:
+		for x in [252,290]:
+			box(x,237,34,31,"653941")
+			box(x+3,238,28,25,"eb7a66")
+			box(x+5,239,24,9,"fff1b8")
+		box(354,220,71,47,"995431")
+		box(348,215,83,12,"db5951")
+		for i in 4:
+			box(350+i*20,215,10,12,"ffdc96")
+		text(356,246,"Hạt 30")
+		if d.chest:
+			box(482,277,37,27,"86422d")
+			box(481,281,39,6,"f7bf54")
+			box(497,283,7,9,"ffe79f")
+	else:
+		for i in 3:
+			var x = 205+190*i
+			box(x,137,125,72,"ffe3ad")
+			for j in 6:
+				box(x+9*j-6,132-7*j,137-18*j,8,"b54d40")
+			box(x+45,165,32,44,"6b4434")
+	for id in s.State.IDS:
+		var other = d.profiles[id]
+		if not other.active or other.area!=d.profiles[camera].area:
+			continue
+		var v = Vector2(146,88)+s.smooth.get(id,Vector2(other.x,other.y))*38
+		var x = v.x+(-5 if id=="poppy" else 6)
+		box(x,v.y+9,22,20,"f08072" if id=="poppy" else "39788a")
+		box(x+2,v.y,18,16,"ffe3ad")
+		box(x-2,v.y-3,26,6,"75433a")
+		for dx in [5,14]:
+			box(x+dx,v.y+6,3,3,"442234")
+		if other.sleep:
+			text(x,v.y-7,"Zzz")
+	text(22,487,"Mũi tên di chuyển • E tại giường, quầy, rương hoặc cổng • E thức dậy • V xem bạn khi ngủ")
+	text(22,517,"Đi cùng nhau qua mạng nội bộ • Chủ nhấn Y để nhận khách")

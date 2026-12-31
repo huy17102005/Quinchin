@@ -220,3 +220,17 @@ func test9():
 	h.free()
 	g.free()
 	return true
+
+func test10():
+	var a = State.new()
+	a.data.profiles.poppy.x=9
+	a.data.profiles.poppy.y=5
+	assert(a.apply("poppy",a.command("poppy","take"))=="ok")
+	a.data.profiles.poppy.x=17
+	a.data.profiles.poppy.y=4
+	assert(a.apply("poppy",a.command("poppy","gate"))=="ok")
+	assert(a.data.profiles.fern.area=="farm" and a.data.profiles.poppy.area=="village")
+	assert(a.apply("poppy",a.command("poppy","gate"))=="ok" and not a.data.chest)
+	a.data.profiles.fern.x=10
+	assert(a.apply("fern",a.command("fern","move",{"dy":-1}))=="collision")
+	return true

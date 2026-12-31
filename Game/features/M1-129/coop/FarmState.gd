@@ -96,6 +96,8 @@ func edit(d, p, c) -> String:
 			return "step"
 		p.x += dx
 		p.y += dy
+		if Vector2i(p.x,p.y) in rocks(p.area) or p.y in [0,9] or (p.area=="village" and p.y<4):
+			return "collision"
 		return "ok"
 	return special(d,p,c)
 
@@ -123,6 +125,12 @@ func morning(d,count):
 		p.sleep = false
 
 func special(d,p,c):
+	if c.op=="gate":
+		if p.y!=4 or p.x!=(17 if p.area=="farm" else 0):
+			return "gate"
+		p.x = 0 if p.area=="farm" else 17
+		p.area = "village" if p.area=="farm" else "farm"
+		return "ok"
 	if c.op=="wake":
 		p.sleep = false
 		return "ok"
@@ -157,3 +165,8 @@ func trade(d,p,c):
 		p.bag.ore += 1
 	d.orders[c.id] = {"actor":p.id,"op":c.op,"seq":c.seq}
 	return "ok"
+
+func rocks(area):
+	if area=="village":
+		return [Vector2i(1,6),Vector2i(8,8),Vector2i(13,7)]
+	return [Vector2i(2,2),Vector2i(5,6),Vector2i(10,3),Vector2i(13,5),Vector2i(14,5)]
